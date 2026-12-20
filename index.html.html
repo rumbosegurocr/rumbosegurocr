@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RumboSeguroCR • Gestión Marítima y Seguridad Náutica (MOPT • Costa Rica)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            marine: {
+              900: '#0f172a',
+              800: '#1e293b',
+              950: '#080e1e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    @keyframes floatVessel {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-3px) rotate(1deg); }
+    }
+    .vessel-bob { animation: floatVessel 3s ease-in-out infinite; }
+    .hotspot-ring {
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .hotspot-group:hover .hotspot-ring {
+      transform: scale(1.12);
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.75));
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; padding-bottom: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased pb-24 lg:pb-10">
+
+  <!-- ======================================================================= -->
+  <!-- BARRA SUPERIOR Y NAVEGACIÓN DE LA PLATAFORMA                            -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-[#0f172a]/95 backdrop-blur border-b border-slate-800 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <!-- Identidad + Progreso Global + Acciones -->
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        <div onclick="switchMainSection('autonomias')" class="flex items-center gap-3 cursor-pointer select-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0284c7] to-cyan-500 flex items-center justify-center shadow-md shrink-0 border border-sky-300/30">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="3"></circle>
+              <line x1="12" y1="22" x2="12" y2="8"></line>
+              <path d="M5 12H2a10 10 0 0 0 20 0h-3"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] uppercase tracking-wider text-sky-400 font-extrabold">RumboSeguroCR</span>
+              <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-bold">MOPT • DNS • Costa Rica</span>
+            </div>
+            <h1 id="header-dynamic-title" class="text-sm sm:text-base font-extrabold text-white leading-tight">
+              Certificados de Navegabilidad por Autonomía
+            </h1>
+          </div>
+        </div>
+
+        <!-- Progreso Global + Botón Guía + Imprimir -->
+        <div class="flex items-center gap-2 ml-auto">
+          <div class="flex items-center gap-2.5 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl">
+            <div class="text-right">
+              <span class="text-[10px] text-slate-400 block leading-none">Cumplimiento Global</span>
+              <span id="global-progress-text" class="text-xs font-extrabold text-emerald-400">0% (0/0)</span>
+            </div>
+            <div class="hidden sm:block w-24 h-2 bg-slate-950 rounded-full overflow-hidden">
+              <div id="global-progress-bar" class="h-full bg-emerald-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <button onclick="openToast('Modo impresión listo: usa Ctrl+P / Cmd+P para guardar en PDF.'); window.print();" title="Imprimir o guardar PDF" class="no-print p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal (Todas las secciones de la plataforma) -->
+      <nav aria-label="Navegación principal" class="flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-1.5 border-t border-slate-800 text-xs font-bold">
+        <button onclick="switchMainSection('autonomias')" data-main="autonomias" class="main-nav-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition bg-[#0284c7] text-white shadow border border-sky-400">
+          Inicio / Autonomías
+        </button>
+        <button onclick="switchMainSection('canon')" data-main="canon" class="main-nav-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+          Canon
+        </button>
+        <button onclick="switchMainSection('inscripcion')" data-main="inscripcion" class="main-nav-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+          Inscripción
+        </button>
+        <button onclick="switchMainSection('retiro')" data-main="retiro" class="main-nav-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+          Retiro 2026
+        </button>
+        <button onclick="switchMainSection('zarpes')" data-main="zarpes" class="main-nav-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+          COLREG y Zarpes
+        </button>
+        <button onclick="switchMainSection('emergencias')" data-main="emergencias" class="main-nav-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+          Emergencias
+        </button>
+        <button onclick="switchMainSection('tfg')" data-main="tfg" class="main-nav-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+          Respaldo TFG
+        </button>
+        <button onclick="switchMainSection('descargas')" data-main="descargas" class="main-nav-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+          Documentos y Descargas
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-box" class="fixed bottom-20 lg:bottom-6 right-4 z-50 hidden bg-[#0f172a] text-white border border-amber-400/60 px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 max-w-sm">
+    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+    <span id="toast-msg">Notificación</span>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- CONTENEDOR PRINCIPAL                                                    -->
+  <!-- ======================================================================= -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 1: INICIO / AUTONOMÍAS (m3, m40, m40plus)                     -->
+    <!-- ===================================================================== -->
+    <section id="section-autonomias" class="space-y-6">
+
+      <!-- Selector de Pestañas Unificadas de Autonomía + Barra de Progreso -->
+      <div class="bg-gradient-to-br from-[#0f172a] via-slate-900 to-sky-950 text-white rounded-3xl p-5 sm:p-8 shadow-xl border border-slate-800 space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-3xl">
+            <span id="aut-badge" class="inline-block bg-[#0284c7]/25 border border-sky-400/40 text-sky-200 text-xs font-extrabold px-3 py-1 rounded-full">
+              MOPT • DIRECCIÓN DE NAVEGACIÓN Y SEGURIDAD (DNS)
+            </span>
+            <h2 id="aut-main-title" class="text-2xl sm:text-3xl font-black tracking-tight">
+              Certificado de Navegabilidad • Autonomía Hasta 40 Millas Náuticas
+            </h2>
+            <p id="aut-main-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Selecciona la autonomía de navegación de tu embarcación para gestionar las 4 etapas reglamentarias: Solicitud, Esquema Interactivo del Barco, Inspección Técnica y Vigencia / Retiro.
+            </p>
+          </div>
+
+          <!-- Tarjeta de Progreso de la Autonomía Activa -->
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 sm:p-5 shrink-0 min-w-[250px]">
+            <span class="text-[11px] uppercase tracking-wider text-sky-300 font-bold block">Progreso Autonomía Activa</span>
+            <div class="flex items-baseline justify-between mt-1">
+              <span id="aut-progress-pct" class="text-3xl font-black text-emerald-400">0%</span>
+              <span id="aut-progress-count" class="text-xs font-bold text-slate-200">0 / 0 ítems</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950/80 rounded-full overflow-hidden mt-2.5">
+              <div id="aut-progress-bar" class="h-full bg-emerald-400 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-3 text-[11px] font-bold">
+              <button onclick="resetActiveAutonomyChecklist()" class="text-amber-300 hover:underline">Reiniciar progreso</button>
+              <button onclick="switchMainSection('descargas')" class="text-sky-300 hover:underline">Ver formularios →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestañas Unificadas: Hasta 3 Millas [m3] | Hasta 40 Millas [m40] | Más de 40 Millas [m40plus] -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/15">
+          <button onclick="switchAutonomyTab('m3')" data-aut="m3" class="aut-tab-btn p-3.5 rounded-2xl border text-left transition flex items-center justify-between bg-white/5 border-white/15 hover:bg-white/10">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300 block">Navegación Costera Local</span>
+              <span class="text-sm font-black text-white">Hasta 3 Millas [m3]</span>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-900/80 text-amber-300">≤ 3 MN</span>
+          </button>
+
+          <button onclick="switchAutonomyTab('m40')" data-aut="m40" class="aut-tab-btn p-3.5 rounded-2xl border text-left transition flex items-center justify-between bg-[#0284c7] border-sky-300 shadow-lg">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-100 block">Navegación Costera Media</span>
+              <span class="text-sm font-black text-white">Hasta 40 Millas [m40]</span>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#0f172a] text-amber-300">≤ 40 MN</span>
+          </button>
+
+          <button onclick="switchAutonomyTab('m40plus')" data-aut="m40plus" class="aut-tab-btn p-3.5 rounded-2xl border text-left transition flex items-center justify-between bg-white/5 border-white/15 hover:bg-white/10">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300 block">Navegación de Altura</span>
+              <span class="text-sm font-black text-white">Más de 40 Millas [m40plus]</span>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-900/80 text-amber-300">&gt; 40 MN</span>
+          </button>
+        </div>
+
+        <!-- Barra de Navegación Interna entre las 4 Sub-Etapas -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 text-xs font-bold no-print">
+          <span class="text-slate-400 mr-1">Etapas del trámite:</span>
+          <a href="#stage-solicitud" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-[#0284c7] text-white border border-slate-700 transition">
+            1. En la Solicitud
+          </a>
+          <a href="#stage-esquema" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-[#0284c7] text-white border border-slate-700 transition">
+            2. Esquema Visual del Barco
+          </a>
+          <a href="#stage-inspeccion" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-[#0284c7] text-white border border-slate-700 transition">
+            3. Durante la Inspección
+          </a>
+          <a href="#stage-vigencia-retiro" class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-[#0284c7] text-white border border-slate-700 transition">
+            4. Vigencia y Retiro
+          </a>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SUB-ETAPA 1: #stage-solicitud (Parte 1 — En la Solicitud)           -->
+      <!-- =================================================================== -->
+      <div id="stage-solicitud" class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-6 scroll-mt-28">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0284c7] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+              Parte 1 • En la Solicitud (#stage-solicitud)
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black text-[#0f172a] mt-2">
+              Presentación de Requisitos Documentales y Plazos Administrativos
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Marca cada documento antes de acudir a ventanilla. El progreso se guarda automáticamente en tu navegador.
+            </p>
+          </div>
+          <span id="sol-counter-pill" class="text-xs font-extrabold bg-sky-50 text-[#0284c7] border border-sky-200 px-3.5 py-1.5 rounded-xl">
+            0 / 5 documentos listos
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Columna Izquierda: Checklist Interactivo de Solicitud -->
+          <div class="lg:col-span-7 space-y-3">
+            <h4 class="text-sm font-extrabold text-[#0f172a]">Checklist Interactivo de Solicitud</h4>
+            <div id="solicitud-checklist" class="space-y-2.5"></div>
+
+            <!-- Marco Normativo de Referencia -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-1.5 text-xs">
+              <h5 class="font-extrabold text-[#0f172a]">Marco Normativo de Referencia</h5>
+              <ul class="list-disc pl-5 text-slate-600 space-y-1">
+                <li><strong>Decreto Ejecutivo N.° 19081-MOPT:</strong> Reglamento de Inspección de Embarcaciones Nacionales (arts. 2, 5 y 9 sobre vigencia ordinaria y provisional).</li>
+                <li><strong>Decreto Ejecutivo N.° 29135-MOPT:</strong> Disposiciones sobre seguridad marítima, equipamiento mínimo de salvamento y cuadros de zafarrancho.</li>
+                <li><strong>Ley N.° 8000 (Art. 31):</strong> Ley de Creación del Servicio Nacional de Guardacostas y tarifas de certificados de navegabilidad.</li>
+                <li><strong>Ley N.° 6227 (LGAP) &amp; D.E. N.° 32565-MEIC:</strong> Plazos de prevención, subsanación y archivo administrativo.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Puntos de Atención, Plazos y Alerta de Archivo -->
+          <div class="lg:col-span-5 space-y-4">
+            <!-- Puntos de Atención -->
+            <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[#0f172a] text-sky-400 flex items-center justify-center font-bold">🏛</span>
+                <h4 class="text-sm font-extrabold text-[#0f172a]">Puntos de Atención Oficiales</h4>
+              </div>
+              <p class="text-slate-700 leading-relaxed">
+                <strong class="text-[#0f172a]">Sede Central MOPT — Dirección de Navegación y Seguridad (DNS):</strong> Plantel Central MOPT, costado sur gimnasio Liceo de Costa Rica, Av. 20 y 22, Calles 9 y 11, Edificio #64, Plaza González Víquez, San José. Horario: Lunes a viernes de 7:00 a. m. a 3:00 p. m. • Tel. (506) 2523-2580.
+              </p>
+              <p class="text-slate-700 leading-relaxed">
+                <strong class="text-[#0f172a]">Capitanías de Puerto:</strong> Limón (Moín), Puntarenas, Quepos, Playas del Coco y Puerto Golfito (ventanillas habilitadas de recepción y coordinación de inspecciones).
+              </p>
+            </div>
+
+            <!-- Plazos de Análisis y Subsanación -->
+            <div class="bg-sky-50/70 rounded-2xl p-4 sm:p-5 border border-sky-200 space-y-3 text-xs">
+              <h4 class="text-sm font-extrabold text-[#0f172a]">Plazos Oficiales del Trámite</h4>
+              <div class="space-y-2.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-[#0f172a] text-white font-extrabold flex items-center justify-center shrink-0">1</span>
+                  <div>
+                    <p class="font-extrabold text-[#0f172a]">10 días hábiles de análisis</p>
+                    <p class="text-slate-600">Plazo de la Administración Marítima para revisar el expediente y verificar requisitos documentales.</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-[#0284c7] text-white font-extrabold flex items-center justify-center shrink-0">2</span>
+                  <div>
+                    <p class="font-extrabold text-[#0f172a]">10 días hábiles para subsanación / coordinación</p>
+                    <p class="text-slate-600">Término otorgado al administrado para corregir omisiones prevenidas o coordinar fecha de inspección técnica a flote/dique.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alerta Destacada de Archivo -->
+            <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 text-xs space-y-1.5 shadow-sm">
+              <div class="flex items-center gap-2 text-amber-900 font-black">
+                <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <span>ALERTA DE ARCHIVO DEL EXPEDIENTE</span>
+              </div>
+              <p class="text-amber-950 font-medium leading-relaxed">
+                Si transcurrido el plazo de <strong>10 días hábiles</strong> el solicitante no presenta la subsanación requerida, o la presenta de forma <strong>incompleta o extemporánea</strong>, la Dirección de Navegación y Seguridad procederá con la <strong>finalización y archivo definitivo del expediente</strong>, debiendo iniciar una nueva gestión.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SUB-ETAPA 2: #stage-esquema (Esquema Visual Interactivo del Barco)  -->
+      <!-- =================================================================== -->
+      <div id="stage-esquema" class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5 scroll-mt-28">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0284c7] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+              Esquema Visual Interactivo (#stage-esquema)
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black text-[#0f172a] mt-2">
+              Inspección por Zonas de la Embarcación (7 Puntos Críticos)
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Haz clic en cualquiera de los 7 pines numerados del diagrama o en los botones rápidos del 1 al 7 para ver las exigencias específicas de esa zona según la autonomía activa.
+            </p>
+          </div>
+          <span id="esquema-autonomy-badge" class="text-xs font-extrabold bg-[#0f172a] text-amber-300 px-3.5 py-1.5 rounded-xl border border-slate-700">
+            Autonomía: ≤ 40 MN
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Diagrama SVG + Botones Rápidos 1-7 -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-b from-sky-100 to-sky-50 shadow-inner">
+              <svg viewBox="0 0 780 410" class="w-full h-auto block select-none" aria-label="Esquema interactivo de inspección de embarcación">
+                <!-- Cielo y nubes suaves -->
+                <rect x="0" y="0" width="780" height="255" fill="#e0f2fe" />
+                <circle cx="695" cy="58" r="26" fill="#fde047" opacity="0.9" />
+                <path d="M90 55 Q110 40 132 55 Q152 45 168 58 L82 58 Z" fill="#ffffff" opacity="0.7" />
+                <path d="M490 48 Q512 34 534 48 Q554 38 570 50 L482 50 Z" fill="#ffffff" opacity="0.7" />
+
+                <!-- Agua y olas -->
+                <rect x="0" y="255" width="780" height="155" fill="#0284c7" />
+                <path d="M0 255 Q95 245 195 255 T390 255 T585 255 T780 255 L780 274 L0 274 Z" fill="#0ea5e9" />
+                <path d="M35 295 Q95 288 155 295 M250 320 Q320 313 390 320 M485 298 Q555 291 625 298 M600 340 Q665 333 730 340" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7" />
+
+                <!-- Mástil y Antenas (Zona 2: Puente / Navegación) -->
+                <line x1="395" y1="54" x2="395" y2="128" stroke="#0f172a" stroke-width="4.5" />
+                <line x1="365" y1="84" x2="425" y2="84" stroke="#0f172a" stroke-width="3" />
+                <circle cx="395" cy="50" r="6" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+                <rect x="412" y="64" width="14" height="16" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="1.5" />
+
+                <!-- Puente de Mando / Cabina (Zona 2) -->
+                <path d="M325 182 L344 128 L468 128 L485 182 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5" />
+                <rect x="352" y="138" width="24" height="20" rx="3" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5" />
+                <rect x="383" y="138" width="24" height="20" rx="3" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5" />
+                <rect x="414" y="138" width="24" height="20" rx="3" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5" />
+                <rect x="445" y="138" width="22" height="20" rx="3" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5" />
+                <text x="405" y="172" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">PUENTE DE MANDO</text>
+
+                <!-- Balsa Salvavidas en techo (Zona 3) -->
+                <rect x="352" y="109" width="46" height="17" rx="7" fill="#f97316" stroke="#0f172a" stroke-width="2" />
+                <text x="375" y="121" text-anchor="middle" font-size="7.5" font-weight="800" fill="#ffffff">BALSA</text>
+
+                <!-- Casco Principal (Proa a la derecha, Popa a la izquierda) -->
+                <path d="M90 190 L690 190 L632 264 L138 264 Z" fill="#0f172a" />
+                <path d="M98 195 L680 195 L626 254 L144 254 Z" fill="#1e3a8a" />
+                <!-- Línea de flotación -->
+                <line x1="136" y1="255" x2="634" y2="255" stroke="#ef4444" stroke-width="4" />
+
+                <!-- Barandas de Cubierta -->
+                <line x1="100" y1="190" x2="680" y2="190" stroke="#cbd5e1" stroke-width="3" />
+                <line x1="150" y1="173" x2="310" y2="173" stroke="#cbd5e1" stroke-width="2" />
+                <line x1="150" y1="173" x2="150" y2="190" stroke="#cbd5e1" stroke-width="2" />
+                <line x1="230" y1="173" x2="230" y2="190" stroke="#cbd5e1" stroke-width="2" />
+                <line x1="310" y1="173" x2="310" y2="190" stroke="#cbd5e1" stroke-width="2" />
+                <line x1="505" y1="173" x2="645" y2="173" stroke="#cbd5e1" stroke-width="2" />
+                <line x1="505" y1="173" x2="505" y2="190" stroke="#cbd5e1" stroke-width="2" />
+                <line x1="575" y1="173" x2="575" y2="190" stroke="#cbd5e1" stroke-width="2" />
+                <line x1="645" y1="173" x2="645" y2="190" stroke="#cbd5e1" stroke-width="2" />
+
+                <!-- Ancla en Proa (Zona 1) -->
+                <path d="M645 205 L645 232 M636 225 Q645 238 654 225" stroke="#fde047" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                <text x="615" y="218" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">PROA • ANCLA</text>
+
+                <!-- Luces y Marcas en Casco (Zona 4) -->
+                <circle cx="535" cy="206" r="5" fill="#22c55e" stroke="#ffffff" stroke-width="1.5" />
+                <rect x="492" y="214" width="32" height="28" fill="#f8fafc" stroke="#f59e0b" stroke-width="2" />
+                <text x="508" y="231" text-anchor="middle" font-size="7" font-weight="900" fill="#0f172a">CR-ID</text>
+
+                <!-- Sala de Máquinas (Zona 5) -->
+                <rect x="265" y="205" width="76" height="38" rx="5" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
+                <text x="303" y="222" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fde047">MÁQUINAS</text>
+                <text x="303" y="233" text-anchor="middle" font-size="6.8" font-weight="700" fill="#e2e8f0">EXTINTOR / ACHIQUE</text>
+
+                <!-- Aro Salvavidas y Botiquín en Cubierta (Zonas 3 y 7) -->
+                <circle cx="215" cy="216" r="11" fill="none" stroke="#f97316" stroke-width="4.5" />
+                <rect x="365" y="208" width="26" height="20" rx="3" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" />
+                <text x="378" y="221" text-anchor="middle" font-size="8" font-weight="900" fill="#ffffff">+</text>
+
+                <!-- Popa / Propulsión y Timón (Zona 6) -->
+                <rect x="82" y="214" width="22" height="32" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="1.5" />
+                <text x="148" y="222" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff">POPA</text>
+                <text x="148" y="233" text-anchor="middle" font-size="7" font-weight="700" fill="#fde047">TIMÓN / MOTOR</text>
+
+                <!-- 7 PINES INTERACTIVOS NUMERADOS (1 AL 7) -->
+                <!-- 1. Proa / Fondeo y Amarre -->
+                <g onclick="selectVesselHotspot(1)" class="cursor-pointer hotspot-group">
+                  <circle id="hs-circle-1" cx="645" cy="154" r="16" fill="#f59e0b" stroke="#0f172a" stroke-width="2.5" class="hotspot-ring" />
+                  <text x="645" y="159" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">1</text>
+                </g>
+
+                <!-- 2. Puente de Mando / Navegación y Comunicaciones -->
+                <g onclick="selectVesselHotspot(2)" class="cursor-pointer hotspot-group">
+                  <circle id="hs-circle-2" cx="445" cy="105" r="16" fill="#f59e0b" stroke="#0f172a" stroke-width="2.5" class="hotspot-ring" />
+                  <text x="445" y="110" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">2</text>
+                </g>
+
+                <!-- 3. Cubierta / Salvavidas y Aros -->
+                <g onclick="selectVesselHotspot(3)" class="cursor-pointer hotspot-group">
+                  <circle id="hs-circle-3" cx="215" cy="154" r="16" fill="#f59e0b" stroke="#0f172a" stroke-width="2.5" class="hotspot-ring" />
+                  <text x="215" y="159" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">3</text>
+                </g>
+
+                <!-- 4. Casco / Luces de Navegación y Marcas -->
+                <g onclick="selectVesselHotspot(4)" class="cursor-pointer hotspot-group">
+                  <circle id="hs-circle-4" cx="535" cy="154" r="16" fill="#f59e0b" stroke="#0f172a" stroke-width="2.5" class="hotspot-ring" />
+                  <text x="535" y="159" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">4</text>
+                </g>
+
+                <!-- 5. Sala de Máquinas / Contraincendios y Achique -->
+                <g onclick="selectVesselHotspot(5)" class="cursor-pointer hotspot-group">
+                  <circle id="hs-circle-5" cx="298" cy="154" r="16" fill="#f59e0b" stroke="#0f172a" stroke-width="2.5" class="hotspot-ring" />
+                  <text x="298" y="159" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">5</text>
+                </g>
+
+                <!-- 6. Popa / Propulsión y Gobierno -->
+                <g onclick="selectVesselHotspot(6)" class="cursor-pointer hotspot-group">
+                  <circle id="hs-circle-6" cx="115" cy="154" r="16" fill="#f59e0b" stroke="#0f172a" stroke-width="2.5" class="hotspot-ring" />
+                  <text x="115" y="159" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">6</text>
+                </g>
+
+                <!-- 7. Emergencia / Botiquín, Pirotecnia y Zafarrancho -->
+                <g onclick="selectVesselHotspot(7)" class="cursor-pointer hotspot-group">
+                  <circle id="hs-circle-7" cx="378" cy="245" r="16" fill="#f59e0b" stroke="#0f172a" stroke-width="2.5" class="hotspot-ring" />
+                  <text x="378" y="250" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">7</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Botones Rápidos Sincronizados del 1 al 7 -->
+            <div id="hotspot-quick-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold"></div>
+          </div>
+
+          <!-- Panel Lateral Dinámico con Requisitos Exactos de la Zona -->
+          <div id="hotspot-detail-panel" class="lg:col-span-5 bg-slate-50 rounded-2xl p-5 sm:p-6 border border-slate-200 space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SUB-ETAPA 3: #stage-inspeccion (Parte 2 — Durante la Inspección)    -->
+      <!-- =================================================================== -->
+      <div id="stage-inspeccion" class="space-y-4 scroll-mt-28">
+        <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                Parte 2 • Durante la Inspección (#stage-inspeccion)
+              </span>
+              <h3 id="insp-section-heading" class="text-xl sm:text-2xl font-black text-[#0f172a] mt-2">
+                Lista Técnica de Inspección — Autonomía Hasta 40 Millas Náuticas
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                Filtra por palabra clave, categoría técnica o estado de verificación para revisar cada numeral exigido por el inspector del MOPT.
+              </p>
+            </div>
+            <span id="insp-counter-pill" class="text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3.5 py-1.5 rounded-xl">
+              0 / 0 verificados
+            </span>
+          </div>
+
+          <!-- Buscador + Filtro por Categoría + Filtro por Estado -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-slate-100 no-print">
+            <div class="md:col-span-5 relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="insp-search-input" type="text" oninput="renderInspectionChecklist()" placeholder="Buscar ítem (ej. chaleco, EPIRB, extintor, cartas, cadena, motor)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0284c7]" />
+            </div>
+
+            <div class="md:col-span-4">
+              <select id="insp-category-select" onchange="renderInspectionChecklist()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm font-semibold text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0284c7]">
+                <option value="ALL">Todas las categorías</option>
+                <option value="Seguridad y Salvamento">Seguridad y Salvamento</option>
+                <option value="Navegación y Comunicaciones">Navegación y Comunicaciones</option>
+                <option value="Contraincendios">Contraincendios</option>
+                <option value="Casco y Maquinaria">Casco y Maquinaria</option>
+                <option value="Documentación">Documentación</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-3">
+              <select id="insp-status-select" onchange="renderInspectionChecklist()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs sm:text-sm font-semibold text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0284c7]">
+                <option value="ALL">Estado: Todos</option>
+                <option value="PENDING">Estado: Pendientes</option>
+                <option value="VERIFIED">Estado: Verificados</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenedor de Ítems de Inspección -->
+        <div id="inspection-items-container" class="space-y-4"></div>
+
+        <!-- Bloque Especial Según Autonomía (Nota D.E. 29135-MOPT en m3 / Tabla Fondeo L=3 a 24m en m40plus) -->
+        <div id="autonomy-special-block" class="space-y-4"></div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SUB-ETAPA 4: #stage-vigencia-retiro (Vigencia y Retiro)             -->
+      <!-- =================================================================== -->
+      <div id="stage-vigencia-retiro" class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-6 scroll-mt-28">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+              Vigencia y Retiro (#stage-vigencia-retiro)
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black text-[#0f172a] mt-2">
+              Plazos de Vigencia del Certificado y Requisitos de Entrega
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Una vez aprobada la inspección y notificada la resolución favorable, verifica los siguientes requisitos para retirar el certificado.
+            </p>
+          </div>
+          <span id="retiro-aut-counter-pill" class="text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-200 px-3.5 py-1.5 rounded-xl">
+            0 / 4 requisitos listos
+          </span>
+        </div>
+
+        <!-- Resumen Visual de Vigencia y Plazos (4 Tarjetas) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div class="rounded-2xl p-4 bg-sky-50 border border-sky-200 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase text-[#0284c7]">Vigencia Ordinaria</span>
+            <p class="text-lg font-black text-[#0f172a]">1 año máximo</p>
+            <p class="text-slate-600 leading-relaxed">Certifica condiciones mínimas de seguridad marítima y prevención de contaminación.</p>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-amber-50 border border-amber-200 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase text-amber-800">Certificado Provisional</span>
+            <p class="text-lg font-black text-[#0f172a]">Máximo 4 meses</p>
+            <p class="text-slate-600 leading-relaxed">Según <strong>Art. 9 del D.E. N.° 19081-MOPT</strong> mientras se completan condiciones técnicas habilitantes.</p>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-emerald-50 border border-emerald-200 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase text-emerald-800">Plazo de Retiro</span>
+            <p class="text-lg font-black text-[#0f172a]">30 días hábiles</p>
+            <p class="text-slate-600 leading-relaxed">Contados a partir de la notificación favorable de emisión del certificado.</p>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-slate-100 border border-slate-300 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase text-slate-700">Entero Guardacostas</span>
+            <p class="text-lg font-black text-[#0f172a]">Ley N.° 8000, Art. 31</p>
+            <p class="text-slate-600 leading-relaxed">Presentar comprobante de pago de entero a favor del Servicio Nacional de Guardacostas.</p>
+          </div>
+        </div>
+
+        <!-- Checklist Interactivo de Retiro + Referencia de Entero -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 space-y-2.5">
+            <h4 class="text-sm font-extrabold text-[#0f172a]">Checklist Interactivo de Retiro del Certificado</h4>
+            <div id="retiro-autonomy-checklist" class="space-y-2.5"></div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3 text-xs">
+            <h4 class="text-sm font-extrabold text-[#0f172a]">Referencia de Pago de Entero (Ley N.° 8000, Art. 31)</h4>
+            <p class="text-slate-600 leading-relaxed">
+              Al retirar el documento debe aportarse original y copia del entero cancelado a favor del <strong>Servicio Nacional de Guardacostas</strong> por concepto de <em>Certificado de Navegabilidad</em> (indicando nombre y matrícula de la embarcación):
+            </p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#0f172a] text-white">
+                    <th class="p-2.5 rounded-tl-xl">Eslora</th>
+                    <th class="p-2.5 rounded-tr-xl">Tarifa Ref. (Ley 8000)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr>
+                    <td class="p-2.5 font-semibold text-[#0f172a]">Menor a 10,67 m (35 pies)</td>
+                    <td class="p-2.5 font-bold text-[#0284c7]">₡ 23.110,00</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-semibold text-[#0f172a]">10,67 m a 15,24 m (35–50 pies)</td>
+                    <td class="p-2.5 font-bold text-[#0284c7]">₡ 36.976,00</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2.5 font-semibold text-[#0f172a]">Mayor a 15,24 m (50 pies)</td>
+                    <td class="p-2.5 font-bold text-[#0284c7]">₡ 46.220,00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              * Pesca artesanal con eslora menor a 10,67 m (35 pies) cuenta con exoneración conforme a ley.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 2: CANON ANUAL Y TARIFAS (LEY N.° 8000)                       -->
+    <!-- ===================================================================== -->
+    <section id="section-canon" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-[#0f172a] to-sky-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <span class="inline-block bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold px-3 py-1 rounded-full">
+          LEY N.° 8000 • SERVICIO NACIONAL DE GUARDACOSTAS • TESORERÍA NACIONAL
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-2">Calculadora y Tabla de Tarifas del Canon Marítimo</h2>
+        <p class="text-xs sm:text-sm text-slate-200 mt-1.5 max-w-3xl">
+          Calcula el monto exacto del entero según la eslora/arqueo y tipo de trámite (Certificado de Navegabilidad Art. 31, Inscripción Art. 33 o Zarpe Extranjero Art. 32) y copia el detalle listo para llenar el formulario bancario.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Calculadora -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-[#0f172a]">Calculadora Interactiva por Eslora / Arqueo</h3>
+
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Concepto / Artículo Ley N.° 8000</label>
+              <select id="canon-concept-select" onchange="updateCanonCalculator()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 font-semibold text-[#0f172a]">
+                <option value="art31">Certificado de Navegabilidad Anual (Art. 31)</option>
+                <option value="art33">Inscripción en Registro Naval (Art. 33)</option>
+                <option value="art32">Derecho de Zarpe Embarcación Extranjera (Art. 32)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Eslora en metros (m)</label>
+                <input id="canon-eslora-input" type="number" step="0.1" min="2" max="100" value="9.5" oninput="updateCanonCalculator()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Arqueo Bruto (TRB ref.)</label>
+                <input id="canon-trb-input" type="number" step="0.5" min="0.5" max="500" value="8.0" oninput="updateCanonCalculator()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Nombre de la embarcación</label>
+                <input id="canon-boat-name" type="text" placeholder="Ej. Brisa del Caribe" oninput="updateCanonCalculator()" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Matrícula</label>
+                <input id="canon-boat-reg" type="text" placeholder="Ej. L-0482" oninput="updateCanonCalculator()" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input id="canon-artisanal-check" type="checkbox" onchange="updateCanonCalculator()" class="w-4 h-4 accent-emerald-600 rounded" />
+              <span class="text-xs font-bold text-slate-700">Embarcación de Pesca Artesanal (&lt; 10,67 m / 35 pies) con exoneración aplicable</span>
+            </label>
+          </div>
+
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase text-emerald-900">Monto Estimado del Entero</span>
+              <span id="canon-result-amount" class="text-2xl font-black text-emerald-800">₡ 23 110</span>
+            </div>
+            <p id="canon-result-tier" class="text-xs font-bold text-emerald-900">Tramo: Eslora menor a 10,67 m (35 pies) • Arqueo &lt; 50 TRB</p>
+            <p id="canon-result-concept" class="text-xs text-slate-700 bg-white/80 rounded-xl p-2.5 border border-emerald-100">
+              Concepto: Pago de Certificado de Navegabilidad según Ley 8000, artículo 31.
+            </p>
+            <button onclick="copyCanonText()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#0f172a] hover:bg-slate-800 text-white text-xs font-bold transition">
+              Copiar Datos para el Entero
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabla Oficial de Tarifas -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold text-[#0f172a]">Tabla de Tarifas por Rango de Eslora y Arqueo</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#0f172a] text-white">
+                  <th class="p-3 rounded-tl-xl">Tramo de Eslora / Arqueo</th>
+                  <th class="p-3">Nav. Anual (Art. 31)</th>
+                  <th class="p-3">Inscripción (Art. 33)</th>
+                  <th class="p-3 rounded-tr-xl">Zarpe Ext. (Art. 32)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-[#0f172a]">&lt; 10,67 m (35 pies) / ≤ 15 TRB</td>
+                  <td class="p-3 font-extrabold text-emerald-700">₡ 23.110</td>
+                  <td class="p-3 font-bold text-[#0284c7]">₡ 23.110</td>
+                  <td class="p-3 font-bold text-amber-800">$ 20 USD</td>
+                </tr>
+                <tr class="bg-slate-50">
+                  <td class="p-3 font-bold text-[#0f172a]">10,67 m – 15,24 m (35–50 pies) / 15–50 TRB</td>
+                  <td class="p-3 font-extrabold text-emerald-700">₡ 36.976</td>
+                  <td class="p-3 font-bold text-[#0284c7]">₡ 46.220</td>
+                  <td class="p-3 font-bold text-amber-800">$ 20 USD</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-[#0f172a]">&gt; 15,24 m (50 pies) / &gt; 50 TRB</td>
+                  <td class="p-3 font-extrabold text-emerald-700">₡ 46.220</td>
+                  <td class="p-3 font-bold text-[#0284c7]">₡ 69.330</td>
+                  <td class="p-3 font-bold text-amber-800">$ 50 USD</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 space-y-1">
+            <p class="font-extrabold">Guía rápida de llenado del Entero (G.C.R. N.° 5):</p>
+            <p>1. Consignar puerto de registro, fecha y nombre completo del depositante.</p>
+            <p>2. Indicar el monto exacto en números y letras según la tabla anterior.</p>
+            <p>3. Detallar nombre registral de la nave, número de matrícula, actividad y eslora.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 3: INSCRIPCIÓN DE BUQUES (REGISTRO NACIONAL Y MOPT)           -->
+    <!-- ===================================================================== -->
+    <section id="section-inscripcion" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-[#0f172a] to-sky-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <span class="inline-block bg-sky-400/20 border border-sky-300/40 text-sky-200 text-xs font-extrabold px-3 py-1 rounded-full">
+          REGISTRO NACIONAL (BIENES MUEBLES / NAVAL) &amp; MOPT
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-2">Inscripción de Embarcaciones y Boleta de Revisión Técnica</h2>
+        <p class="text-xs sm:text-sm text-slate-200 mt-1.5 max-w-3xl">
+          Procedimiento integral ante la Dirección de Navegación y Seguridad (MOPT) y el Registro Naval del Registro Nacional para matrícula por primera vez, cambio de motor o modificación de características.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm">
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base font-extrabold text-[#0f172a]">1. Solicitud de Boleta Técnica (MOPT)</h3>
+          <ul class="list-disc pl-5 text-slate-700 space-y-1.5">
+            <li>Solicitud escrita (original y copia) indicando tipo de trámite: inscripción por primera vez, cambio de motor o cambio de características.</li>
+            <li>Nombre completo, calidades y cédula del propietario; nombre de fantasía propuesto; puerto de matrícula (Limón, Puntarenas, Quepos, Playas del Coco o Golfito).</li>
+            <li>Original y copia de cédula vigente o personería jurídica (&lt; 3 meses). Si presenta un tercero, autenticación de abogado con timbre de <strong>₵250</strong>.</li>
+            <li>Plazo de resolución: <strong>10 días hábiles</strong>; vigencia de la boleta técnica: <strong>3 meses</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base font-extrabold text-[#0f172a]">2. Acreditación de Propiedad y Construcción</h3>
+          <ul class="list-disc pl-5 text-slate-700 space-y-1.5">
+            <li><strong>Embarcación importada:</strong> Declaración Única Aduanera (DUA) certificada a nombre del adquirente o escritura pública de compraventa/cesión.</li>
+            <li><strong>Construcción nacional:</strong> Escritura pública de construcción con dimensiones (eslora, manga, puntal), material del casco, arqueo bruto/neto y datos del motor.</li>
+            <li><strong>Embarcaciones con cubierta/superestructura:</strong> Certificado de arqueo y visado de planos (o estudio técnico avalado).</li>
+            <li>Documentos otorgados en el extranjero deben presentarse apostillados o consularizados y con traducción oficial al español.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base font-extrabold text-[#0f172a]">3. Cambio de Motor o Características</h3>
+          <ul class="list-disc pl-5 text-slate-700 space-y-1.5">
+            <li><strong>Cambio de motor:</strong> DUA certificado, factura comercial original o escritura pública declarando marca, modelo, serie, cilindrada y potencia (kW/HP).</li>
+            <li><strong>Modificación estructural:</strong> Permiso previo de construcción/reconstrucción emitido por la DNS y nuevo certificado de arqueo si varían las dimensiones principales.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-base font-extrabold text-[#0f172a]">4. Inscripción en el Registro Nacional</h3>
+          <ul class="list-disc pl-5 text-slate-700 space-y-1.5">
+            <li>Testimonio de escritura pública protocolizando la Boleta Técnica emitida por el MOPT y el título de adquisición.</li>
+            <li>Pago de derechos de registro (Ley N.° 8000, Art. 33) y timbres de ley en el Banco de Costa Rica.</li>
+            <li>Estar al día con la Caja Costarricense de Seguro Social (CCSS, Art. 74 Ley N.° 17).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 4: RETIRO 2026 (DESINSCRIPCIÓN / RETIRO DE EMBARCACIONES)     -->
+    <!-- ===================================================================== -->
+    <section id="section-retiro" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-[#0f172a] to-emerald-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <span class="inline-block bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold px-3 py-1 rounded-full">
+          GUÍA ACTUALIZADA 2026 • DESINSCRIPCIÓN Y RETIRO DE CERTIFICADOS
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-2">Retiro 2026: Desinscripción de Buques y Entrega de Documentos</h2>
+        <p class="text-xs sm:text-sm text-slate-200 mt-1.5 max-w-3xl">
+          Protocolo para desinscripción definitiva por desguace, pérdida total o exportación, así como verificación documental en ventanilla durante el periodo 2026.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Checklist Interactivo Retiro 2026 -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-base font-extrabold text-[#0f172a]">Verificación de Requisitos en Ventanilla (2026)</h3>
+          <div id="retiro2026-checklist" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Guía de Desinscripción Registral y Técnica -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3 text-xs sm:text-sm">
+          <h3 class="text-base font-extrabold text-[#0f172a]">Causales de Desinscripción de Embarcaciones</h3>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <p class="font-extrabold text-[#0f172a]">1. Desguace o Destrucción Total</p>
+            <p class="text-slate-600 text-xs">Solicitud ante la DNS del MOPT, acta de inspección ocular verificando el desguace y devolución de certificados originales.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <p class="font-extrabold text-[#0f172a]">2. Naufragio o Pérdida Total</p>
+            <p class="text-slate-600 text-xs">Protesta de mar / informe de Capitanía de Puerto, declaración jurada notarial y cancelación del asiento en el Registro Naval.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <p class="font-extrabold text-[#0f172a]">3. Venta al Extranjero (Cese de Bandera)</p>
+            <p class="text-slate-600 text-xs">Certificación de cancelación de matrícula nacional, estar libre de gravámenes y al día con Canon (Ley 8000) y CCSS.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 5: COLREG Y ZARPES                                            -->
+    <!-- ===================================================================== -->
+    <section id="section-zarpes" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-[#0f172a] to-[#0284c7] text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <span class="inline-block bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold px-3 py-1 rounded-full">
+          COLREG 1972 • REGLAMENTO DE ZARPES D.E. N.° 28742-MOPT
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-2">Reglas de Rumbo, Luces, Marcas y Protocolo de Zarpe</h2>
+        <p class="text-xs sm:text-sm text-slate-100 mt-1.5 max-w-3xl">
+          Consulta rápida de luces de navegación, señales diurnas, maniobras para prevenir abordajes y procedimiento de solicitud y cierre de zarpe en Capitanía de Puerto.
+        </p>
+      </div>
+
+      <!-- Tarjetas de Luces y Marcas COLREG -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-1.5">
+          <span class="text-[10px] font-extrabold uppercase text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Luces de Costado y Tope</span>
+          <h3 class="font-extrabold text-[#0f172a]">Navegación Nocturna (Reglas 21–23)</h3>
+          <p class="text-slate-600">Luz <strong>verde a estribor</strong> (112,5°), luz <strong>roja a babor</strong> (112,5°), luz <strong>blanca de alcance</strong> en popa (135°) y luz <strong>blanca de tope</strong> (225° desde proa). En fondeo: luz blanca todo horizonte (360°).</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-1.5">
+          <span class="text-[10px] font-extrabold uppercase text-[#0284c7] bg-sky-50 px-2.5 py-0.5 rounded-full">Buques Dedicados a Pesca</span>
+          <h3 class="font-extrabold text-[#0f172a]">Luces Verticales y Marcas (Regla 26)</h3>
+          <p class="text-slate-600"><strong>Pesca de arrastre:</strong> verde todo horizonte arriba y blanca abajo. <strong>Otra pesca:</strong> roja todo horizonte arriba y blanca abajo. De día: dos conos unidos por sus vértices en línea vertical.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-1.5">
+          <span class="text-[10px] font-extrabold uppercase text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full">Prioridad y Maniobra</span>
+          <h3 class="font-extrabold text-[#0f172a]">Reglas de Rumbo (Reglas 5–17)</h3>
+          <p class="text-slate-600"><strong>Vuelta encontrada (R.14):</strong> ambos caen a estribor. <strong>Cruce (R.15):</strong> cede el paso quien ve al otro por su costado de estribor. <strong>Canales angostos (R.9):</strong> mantenerse lo más cerca posible del límite exterior de estribor.</p>
+        </div>
+      </div>
+
+      <!-- Protocolo de Zarpe en Capitanía de Puerto -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base sm:text-lg font-extrabold text-[#0f172a]">Protocolo de Solicitud y Cierre de Zarpe (D.E. N.° 28742-MOPT)</h3>
+          <input id="zarpe-filter-input" type="text" oninput="renderZarpeTable()" placeholder="Filtrar artículo o situación..." class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#0284c7]" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-[#0f172a] text-white">
+                <th class="p-3 rounded-tl-xl">Norma</th>
+                <th class="p-3">Obligación del Capitán / Armador</th>
+                <th class="p-3 rounded-tr-xl">Aplicación Operativa en Costa Rica</th>
+              </tr>
+            </thead>
+            <tbody id="zarpe-protocol-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 6: EMERGENCIAS Y SEGURIDAD DE LA VIDA HUMANA EN EL MAR        -->
+    <!-- ===================================================================== -->
+    <section id="section-emergencias" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-[#0f172a] to-rose-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <span class="inline-block bg-rose-400/20 border border-rose-300/40 text-rose-200 text-xs font-extrabold px-3 py-1 rounded-full">
+          EMERGENCIAS MARÍTIMAS • CANAL 16 VHF (156.8 MHz) • 9-1-1
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-2">Canales de Socorro, Contactos y Protocolo de Abandono / Zafarrancho</h2>
+        <p class="text-xs sm:text-sm text-slate-200 mt-1.5 max-w-3xl">
+          Guía rápida de actuación inmediata ante incendio, hombre al agua, vía de agua o abandono de buque en aguas jurisdiccionales de Costa Rica.
+        </p>
+      </div>
+
+      <!-- Contactos y Frecuencias Críticas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+        <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 space-y-1">
+          <span class="text-[10px] font-extrabold uppercase text-rose-800">Radio Marítima Internacional</span>
+          <p class="text-xl font-black text-rose-950">Canal 16 VHF</p>
+          <p class="text-slate-700">156.800 MHz • Llamada y socorro (MAYDAY / PAN-PAN / SECURITÉ). Canal 70 DSC para alerta digital.</p>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1">
+          <span class="text-[10px] font-extrabold uppercase text-amber-800">Sistema Nacional de Emergencias</span>
+          <p class="text-xl font-black text-[#0f172a]">Teléfono 9-1-1</p>
+          <p class="text-slate-700">Enlace directo con Servicio Nacional de Guardacostas, Cruz Roja Costarricense y Cuerpo de Bomberos.</p>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-1">
+          <span class="text-[10px] font-extrabold uppercase text-[#0284c7]">Guardacostas • Estaciones</span>
+          <p class="text-base font-black text-[#0f172a]">Caribe y Pacífico</p>
+          <p class="text-slate-700">Limón: 2798-3535 • Puntarenas: 2661-3231 • Quepos: 2777-0166 • Golfito: 2775-0254.</p>
+        </div>
+        <div class="bg-slate-100 border border-slate-300 rounded-2xl p-4 space-y-1">
+          <span class="text-[10px] font-extrabold uppercase text-slate-700">MOPT • Navegación y Seguridad</span>
+          <p class="text-base font-black text-[#0f172a]">Tel. 2523-2580</p>
+          <p class="text-slate-700">Coordinación administrativa y reporte de incidentes marítimos ante Capitanías de Puerto.</p>
+        </div>
+      </div>
+
+      <!-- Protocolos de Zafarrancho -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm">
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-base font-extrabold text-[#0f172a]">Protocolo de Llamada de Socorro (MAYDAY)</h3>
+          <ol class="list-decimal pl-5 text-slate-700 space-y-1.5">
+            <li>Sintonizar <strong>Canal 16 VHF (156.8 MHz)</strong> a máxima potencia (25 W).</li>
+            <li>Pronunciar: <em>«MAYDAY, MAYDAY, MAYDAY. Aquí [Nombre de la embarcación y matrícula, 3 veces]»</em>.</li>
+            <li>Indicar <strong>posición exacta</strong> (latitud y longitud GPS o demora y distancia a punto notable en costa).</li>
+            <li>Detallar <strong>naturaleza de la emergencia</strong> (incendio, hundimiento, falla de propulsión), número de personas a bordo y asistencia requerida.</li>
+            <li>Activar <strong>EPIRB</strong> (en autonomía &gt; 40 MN) y mantener escucha continua en Canal 16.</li>
+          </ol>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-base font-extrabold text-[#0f172a]">Cuadro de Zafarrancho: Abandono y Hombre al Agua</h3>
+          <ul class="list-disc pl-5 text-slate-700 space-y-1.5">
+            <li><strong>Hombre al agua:</strong> Gritar «¡Hombre al agua por babor/estribor!», asignar vigía visual permanente, lanzar aro salvavidas con luz y rabiza flotante de 30 m, y ejecutar curva de Williamson / Anderson.</li>
+            <li><strong>Incendio a bordo:</strong> Dar alarma general, cortar combustible y ventilación de sala de máquinas, atacar base del fuego con extintor ABC y enfriar mamparos adyacentes.</li>
+            <li><strong>Abandono de buque:</strong> Solo por orden expresa del Capitán; vestir chalecos salvavidas Tipo I/II, lanzar y abordar balsa salvavidas sin saltar sobre ella, llevar botiquín, agua, foco impermeable y pirotecnia.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 7: RESPALDO TFG                                               -->
+    <!-- ===================================================================== -->
+    <section id="section-tfg" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-[#0f172a] to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <span class="inline-block bg-indigo-400/20 border border-indigo-300/40 text-indigo-200 text-xs font-extrabold px-3 py-1 rounded-full">
+          UNIVERSIDAD DE COSTA RICA • SEDE DEL CARIBE • RESPALDO ACADÉMICO Y JURÍDICO
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-2">Ficha Metodológica y Marco Jurídico del Trabajo Final de Graduación</h2>
+        <p class="text-xs sm:text-sm text-slate-200 mt-1.5 max-w-4xl">
+          <em>“Guía Náutica para la promoción de la navegación segura y conforme a la normativa vigente en embarcaciones iguales o menores a 50 TRB en las zonas costeras de la provincia de Limón (Costa Rica) a partir del año 2026”</em>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs sm:text-sm">
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-base font-extrabold text-[#0f172a]">1. Diseño Metodológico</h3>
+          <p class="text-slate-600 leading-relaxed">
+            Investigación aplicada con enfoque cualitativo y diseño fenomenológico-descriptivo desarrollada en la provincia de Limón (Limón centro, Moín, Parismina y Barra del Colorado) con participación de armadores, capitanes y tripulantes de embarcaciones ≤ 50 TRB.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-base font-extrabold text-[#0f172a]">2. Jerarquía Normativa Aplicada</h3>
+          <ul class="list-disc pl-5 text-slate-600 space-y-1">
+            <li>Convenios OMI: <strong>SOLAS, COLREG 1972 y STCW</strong>.</li>
+            <li><strong>Ley N.° 8000:</strong> Servicio Nacional de Guardacostas.</li>
+            <li><strong>D.E. N.° 19081-MOPT:</strong> Inspección de Embarcaciones Nacionales.</li>
+            <li><strong>D.E. N.° 28742-MOPT:</strong> Reglamento de Zarpes.</li>
+            <li><strong>D.E. N.° 44575-MOPT:</strong> Zonificación marítima costera.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-base font-extrabold text-[#0f172a]">3. Transferencia Tecnológica</h3>
+          <p class="text-slate-600 leading-relaxed">
+            RumboSeguroCR sistematiza las hojas técnicas oficiales del MOPT en una herramienta digital accesible desde teléfonos móviles en muelle, reduciendo rechazos en inspecciones técnicas y fortaleciendo la cultura preventiva en el Caribe costarricense.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 8: DOCUMENTOS Y DESCARGAS                                     -->
+    <!-- ===================================================================== -->
+    <section id="section-descargas" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-[#0f172a] to-sky-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <span class="inline-block bg-sky-400/20 border border-sky-300/40 text-sky-200 text-xs font-extrabold px-3 py-1 rounded-full">
+          CENTRO DOCUMENTAL • FORMULARIOS Y GUÍAS OFICIALES MOPT
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-2">Documentos, Formularios Oficiales y Descargas</h2>
+        <p class="text-xs sm:text-sm text-slate-200 mt-1.5 max-w-3xl">
+          Visualiza la estructura de cada documento oficial o descarga una copia en formato texto/ficha técnica lista para consulta en campo.
+        </p>
+      </div>
+
+      <div id="documents-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL DE VISTA PREVIA DE DOCUMENTOS                                     -->
+  <!-- ======================================================================= -->
+  <div id="doc-preview-modal" class="fixed inset-0 z-50 hidden bg-[#0f172a]/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 border border-slate-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span id="modal-doc-code" class="text-[11px] font-extrabold uppercase bg-sky-50 text-[#0284c7] px-2.5 py-0.5 rounded-full">FORMULARIO</span>
+          <h3 id="modal-doc-title" class="text-lg font-black text-[#0f172a] mt-1">Vista Previa</h3>
+        </div>
+        <button onclick="closeDocModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+      <pre id="modal-doc-content" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed max-h-80 overflow-y-auto"></pre>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeDocModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Cerrar</button>
+        <button id="modal-doc-download-btn" class="px-4 py-2 rounded-xl bg-[#0284c7] hover:bg-sky-700 text-white text-xs font-bold">Descargar Archivo (.TXT)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR MÓVIL                                      -->
+  <!-- ======================================================================= -->
+  <nav aria-label="Navegación móvil" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0f172a]/95 backdrop-blur border-t border-slate-800 text-white px-2 py-1.5 flex items-center justify-around text-[11px] font-bold no-print">
+    <button onclick="switchMainSection('autonomias')" class="py-1.5 px-2.5 rounded-lg hover:bg-slate-800">Autonomías</button>
+    <button onclick="switchMainSection('canon')" class="py-1.5 px-2.5 rounded-lg hover:bg-slate-800">Canon</button>
+    <button onclick="switchMainSection('inscripcion')" class="py-1.5 px-2.5 rounded-lg hover:bg-slate-800">Inscripción</button>
+    <button onclick="switchMainSection('zarpes')" class="py-1.5 px-2.5 rounded-lg hover:bg-slate-800">COLREG</button>
+    <button onclick="switchMainSection('emergencias')" class="py-1.5 px-2.5 rounded-lg hover:bg-slate-800">SOS</button>
+    <button onclick="switchMainSection('descargas')" class="py-1.5 px-2.5 rounded-lg hover:bg-slate-800">Docs</button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- LÓGICA Y DATOS DE LA APLICACIÓN                                         -->
+  <!-- ======================================================================= -->
+  <script>
+    const STORAGE_KEY = 'rumbosegurocr_state_v3';
+
+    // Checklist de Parte 1 — En la Solicitud (común a las 3 autonomías)
+    const SOLICITUD_ITEMS = [
+      {
+        id: 'sol-f05',
+        title: 'Formulario 345-PC01-F05 debidamente completado y firmado',
+        detail: 'Formulario oficial de solicitud de Certificado de Navegabilidad de la Dirección de Navegación y Seguridad (MOPT).'
+      },
+      {
+        id: 'sol-id',
+        title: 'Documento de identidad vigente (Cédula, DIMEX o Pasaporte)',
+        detail: 'Original vigente del propietario registral o gestionante al momento de presentar en ventanilla.'
+      },
+      {
+        id: 'sol-bitacora',
+        title: 'Bitácora o cuaderno de inspecciones oficializado al día',
+        detail: 'Libro debidamente sellado/oficializado por la Capitanía de Puerto o DNS con sus registros actualizados.'
+      },
+      {
+        id: 'sol-personeria',
+        title: 'Certificación de personería jurídica o poder (máximo 3 meses de emitida)',
+        detail: 'Original y copia emitida por el Registro Nacional o Notario Público cuando actúe representante legal o apoderado.'
+      },
+      {
+        id: 'sol-autenticacion',
+        title: 'Autenticación de abogado con timbre de ₵250 (cuando no presenta el titular)',
+        detail: 'Si el propietario o representante no acude personalmente, la firma debe venir autenticada por abogado con timbre del Colegio de Abogados de ₵250.'
+      }
+    ];
+
+    // Checklist de Vigencia y Retiro (común a las 3 autonomías)
+    const RETIRO_AUTONOMY_ITEMS = [
+      {
+        id: 'ret-ccss',
+        title: 'Estar al día con la CCSS (Art. 74 Ley N.° 17)',
+        detail: 'Verificación obligatoria de obligaciones obrero-patronales o trabajador independiente al día ante la Caja Costarricense de Seguro Social.'
+      },
+      {
+        id: 'ret-titular',
+        title: 'Retiro personal del titular o acreditación/autorización autenticada con timbre de ₵250',
+        detail: 'El retiro es personal con cédula vigente; de acudir un tercero, aportar poder o autorización autenticada con timbre de ₵250 (< 3 meses).'
+      },
+      {
+        id: 'ret-entero',
+        title: 'Comprobante de pago de entero de Guardacostas (Ley N.° 8000, Art. 31)',
+        detail: 'Original y copia del entero cancelado a favor del Servicio Nacional de Guardacostas indicando nombre y matrícula de la embarcación.'
+      },
+      {
+        id: 'ret-plazo',
+        title: 'Cumplimiento del plazo de 30 días hábiles para el retiro',
+        detail: 'Coordinar y efectuar el retiro dentro de los 30 días hábiles posteriores a la notificación favorable de emisión.'
+      }
+    ];
+
+    // Datos de los 7 Puntos Interactivos del Esquema del Barco según Autonomía
+    const HOTSPOTS_DATA = {
+      m3: {
+        1: {
+          num: 1,
+          zone: '1. Proa / Fondeo y Amarre',
+          badge: '≤ 3 MN • Numeral C.9',
+          items: [
+            'Ancla adecuada al porte de la embarcación y cabo de amarre en buen estado.',
+            'Cadena mínima equivalente a 5 veces la eslora (en esloras > 6 m, mínimo 6 m de cadena; en < 6 m puede prescindirse de cadena).',
+            'Bitas o cornamusas firmemente fijadas a la estructura de proa.'
+          ]
+        },
+        2: {
+          num: 2,
+          zone: '2. Puente de Mando / Navegación y Comunicaciones',
+          badge: '≤ 3 MN • Numerales C.6, C.7, C.15',
+          items: [
+            'Espejo de señales náutico (preferiblemente con visor de puntería) rotulado.',
+            'Pitoreta fija o bocina portátil accionada por gas comprimido + silbato de uso náutico.',
+            'Asientos fijos a cubierta (ancho mín. 0,45 m; distancia respaldo a respaldo mín. 0,75 m) y pasillos antideslizantes (mín. 0,50 m).'
+          ]
+        },
+        3: {
+          num: 3,
+          zone: '3. Cubierta / Salvavidas y Aros',
+          badge: '≤ 3 MN • Numerales C.1, C.2, C.8, C.17',
+          items: [
+            'Chalecos salvavidas Tipo II o superior (1 por cada persona a bordo; en pasajeros/cabotaje: 100% adultos + 5% extra adultos + 10% niños), con cinta reflectiva y silbato.',
+            '1 aro salvavidas (no artesanal) en base fija, diámetro interno mín. 30 cm, guirnalda y línea flotante de 30 m (1 cada 10 pasajeros en transporte).',
+            'Mínimo 2 remos o canaletes rotulados y barandas con separación horizontal máx. 0,10 m y vertical máx. 1,00 m.'
+          ]
+        },
+        4: {
+          num: 4,
+          zone: '4. Casco / Luces de Navegación y Marcas',
+          badge: '≤ 3 MN • Numerales C.11, C.16, C.18',
+          items: [
+            'Rotulación permanente en ambas amuras sobre línea de flotación y toldilla (letras mín. 15 cm): Nombre, Matrícula y Bandera de Costa Rica.',
+            'Luces de costado (verde estribor, roja babor), luz de fondeo blanca todo horizonte, luz de tope (eslora > 12 m), luz de alcance y reflector con acumulador.',
+            'En embarcaciones neumáticas o semirrígidas: inflador operativo y kit de reparación de pinchazos.'
+          ]
+        },
+        5: {
+          num: 5,
+          zone: '5. Sala de Máquinas / Contraincendios y Achique',
+          badge: '≤ 3 MN • Numerales C.3, C.10, C.12, C.14',
+          items: [
+            'Extintor Tipo ABC de mínimo 2 kg en base fija (1 cada 15 m de eslora), con manómetro en verde y etiqueta de recarga vigente.',
+            'Bomba de achique manual rotulada o bomba de achique automática operativa.',
+            'Depósitos de combustible fijos o tanquetas rotuladas lejos de calor; batería en base fija protegida del agua y con bornes aislados.'
+          ]
+        },
+        6: {
+          num: 6,
+          zone: '6. Popa / Propulsión y Gobierno',
+          badge: '≤ 3 MN • Numeral C.13',
+          items: [
+            'Motor con placa de identificación legible y sin alteraciones (marca, modelo, serie, combustible y potencia en kW).',
+            'Si no cuenta con placa visible: presentar factura comercial y declaración jurada en escritura pública eximiendo de responsabilidad a la DNS.',
+            'Sistema de gobierno y mando de aceleración/cambios en óptimo estado.'
+          ]
+        },
+        7: {
+          num: 7,
+          zone: '7. Emergencia / Botiquín, Pirotecnia y Zafarrancho',
+          badge: '≤ 3 MN • Numerales C.4, C.5, C.19, C.20',
+          items: [
+            'Botiquín hermético color naranja en plástico inyectado rotulado, con insumos y medicamentos sellados y vigentes.',
+            'Foco de hule impermeable con baterías cargables rotulado.',
+            'Aval Plan y Cuadro de Zafarrancho obligatorio en pasajeros/cabotaje con eslora > 12 m (D.E. N.° 29135-MOPT) y demostración de seguridad al inicio del viaje.'
+          ]
+        }
+      },
+      m40: {
+        1: {
+          num: 1,
+          zone: '1. Proa / Fondeo y Amarre',
+          badge: '≤ 40 MN • Numeral G.3',
+          items: [
+            'Ancla principal con cadenas, cables y cabos dimensionados para la eslora y zona costera hasta 40 MN.',
+            'Molinete o dispositivo mecánico de liberación rápida para maniobra segura de fondeo.',
+            'Cabo de remolque de resistencia adecuada estibado y listo para uso inmediato.'
+          ]
+        },
+        2: {
+          num: 2,
+          zone: '2. Puente de Mando / Navegación y Comunicaciones',
+          badge: '≤ 40 MN • Categorías E y F',
+          items: [
+            'Compás magnético de gobierno, GPS, tablilla de desvíos, reloj de bitácora fijo, equipo de sondeo y binoculares diurnos mín. 7x50.',
+            'Radio VHF de frecuencia marina (recomendado VHF-DSC), reflector rotacional y reflector portátil con baterías.',
+            'Cartas náuticas físicas rotuladas 21540, 21550 y 21560 (el GPS NO las sustituye), Reglamento de Abordajes, CIS, banderas B-C-Q y Tabla de Mareas.'
+          ]
+        },
+        3: {
+          num: 3,
+          zone: '3. Cubierta / Salvavidas y Aros',
+          badge: '≤ 40 MN • Numerales C.1, C.2, C.6',
+          items: [
+            'Chalecos salvavidas Tipo I o superior (homologación USCG o SOLAS) rotulados, con silbato y cintas reflectivas (en pasajeros/cabotaje: +5% adultos y +10% niños).',
+            '2 a 3 aros salvavidas en base fija en ambas barandas (1 cada 10 pasajeros en transporte), diámetro mín. 30 cm y línea flotante de 30 m.',
+            'Balsa salvavidas autoinflable con certificado vigente (o botes con remos) para el 100% de personas a bordo (+ lancha de recuperación en cabotaje).'
+          ]
+        },
+        4: {
+          num: 4,
+          zone: '4. Casco / Luces de Navegación y Marcas',
+          badge: '≤ 40 MN • Categorías G.2 e I',
+          items: [
+            'Inspección de obra viva en dique seco cada 4 años (o ante deterioro visible); amuras y toldilla (letras mín. 15 cm) rotuladas y puerto de registro en el espejo.',
+            'En embarcaciones clase pesca: cuadrado de 40 cm de lado pintado en ambos costados en color contrastante.',
+            'Luces de costado (verde/roja), luz blanca de fondeo y luces verticales de pesca (verde/blanca en arrastre; roja/blanca en no arrastre) + reflector de radar.'
+          ]
+        },
+        5: {
+          num: 5,
+          zone: '5. Sala de Máquinas / Contraincendios y Achique',
+          badge: '≤ 40 MN • Numerales C.3, G.4, G.5, G.9–G.15',
+          items: [
+            'Extintores Tipo ABC mín. 2 kg (1 cada 15 m de eslora) + sistema fijo o extintor ABC automático (> 79 °C) en sala de máquinas.',
+            '2 bombas de achique de sentinas + 1 bomba portátil de emergencia rotulada + alarma automática audiovisual de nivel de agua en el puente.',
+            'Tubo de escape con forro aislante en toda su longitud, pisos antiderrapantes asegurados, circuitos eléctricos rotulados y baterías aisladas.'
+          ]
+        },
+        6: {
+          num: 6,
+          zone: '6. Popa / Propulsión y Gobierno',
+          badge: '≤ 40 MN • Numerales G.10, G.16, I.2',
+          items: [
+            'Motor con placa de identificación legible y sin alteraciones (marca, modelo y serie), soportes, prensaestopa y eje en buen estado.',
+            'Sistema de gobierno principal y auxiliar operativo tanto adelante como atrás.',
+            'Nombre del puerto de registro pintado en el espejo de popa (letras blancas en casco oscuro o negras en casco claro).'
+          ]
+        },
+        7: {
+          num: 7,
+          zone: '7. Emergencia / Botiquín, Pirotecnia y Zafarrancho',
+          badge: '≤ 40 MN • Numerales C.4, C.5, D.1, E.8',
+          items: [
+            'Equipo pirotécnico completo: pistola de señales, 4 cohetes con paracaídas, 6 bengalas de mano rojas y 2 señales fumígenas flotantes.',
+            'Botiquín hermético naranja con insumos sellados vigentes + 2 focos impermeables recargables + espejo de señales y pitoreta fija.',
+            'Aval Plan y Cuadro de Zafarrancho visible en embarcaciones de pasajeros y cabotaje con eslora > 12 m.'
+          ]
+        }
+      },
+      m40plus: {
+        1: {
+          num: 1,
+          zone: '1. Proa / Fondeo y Amarre',
+          badge: '> 40 MN • Numeral G.3 y Tabla Eslora',
+          items: [
+            'Peso de ancla, diámetro de cadena y diámetro de estacha conforme a la Tabla Oficial por Eslora (L = 3 m hasta L = 24 m).',
+            'Molinete o cabrestante operativo para maniobra de leva y fondeo en aguas profundas.',
+            'Cabo de remolque de longitud y mena reglamentaria estibado en cubierta.'
+          ]
+        },
+        2: {
+          num: 2,
+          zone: '2. Puente de Mando / Navegación y Comunicaciones',
+          badge: '> 40 MN • Categorías D.4, E y F',
+          items: [
+            'Radio VHF marina (DSC), Radio SSB (banda lateral única para largo alcance), Radar marino y radiobaliza satelital EPIRB.',
+            'Compás magnético, GPS, tablilla de desvíos, reloj de bitácora fijo, sonda, equipo de trazado, Diario de Navegación y binoculares mín. 7x50.',
+            'Cartas náuticas físicas rotuladas 21540, 21550 y 21560 (chips GPS no las sustituyen), Reglamento de Abordajes, CIS, banderas B-C-Q y Tabla de Mareas.'
+          ]
+        },
+        3: {
+          num: 3,
+          zone: '3. Cubierta / Salvavidas y Aros',
+          badge: '> 40 MN • Numerales C.1, C.2, C.6',
+          items: [
+            'Balsa salvavidas autoinflable con certificado vigente y equipamiento interno completo (guirnalda, achicador, bengalas, fumígenas, foco, espejo, silbato, botiquín, navaja y cabo de remolque).',
+            'Chalecos salvavidas Tipo I (homologación USCG / SOLAS) rotulados para el 100% de tripulación y pasajeros (+ porcentajes extra en transporte).',
+            '2 a 3 aros salvavidas en ambas barandas con cintas reflectivas, guirnalda y rabiza flotante de 30 m.'
+          ]
+        },
+        4: {
+          num: 4,
+          zone: '4. Casco / Luces de Navegación y Marcas',
+          badge: '> 40 MN • Categorías G.2 e I',
+          items: [
+            'Inspección en dique seco cada 4 años; amuras y toldilla (letras mín. 15 cm) rotuladas con nombre, matrícula y bandera CR.',
+            'En embarcaciones clase pesca (> 40 MN): triángulo de 60 cm de lado pintado en ambos costados en color contrastante.',
+            'Luces reglamentarias de navegación y pesca (arrastre y no arrastre) + reflector de radar en cascos no metálicos.'
+          ]
+        },
+        5: {
+          num: 5,
+          zone: '5. Sala de Máquinas / Contraincendios y Achique',
+          badge: '> 40 MN • Numerales C.3, G.4–G.15',
+          items: [
+            'Extintores Tipo ABC mín. 2 kg (1 cada 15 m de eslora) + sistema fijo o extintor ABC automático (> 79 °C) en sala de máquinas + detección/aviso de incendios.',
+            '2 bombas de achique de sentinas + 1 bomba portátil de emergencia rotulada + alarma audiovisual automática de nivel de agua en puente.',
+            'Tanques de combustible acordes a autonomía > 40 MN, escape aislado en toda su longitud y cilindros de gas en exterior con válvula de cierre rápido.'
+          ]
+        },
+        6: {
+          num: 6,
+          zone: '6. Popa / Propulsión y Gobierno',
+          badge: '> 40 MN • Numerales G.10, G.16, G.17, I.2',
+          items: [
+            'Motor principal y planta eléctrica auxiliar con placas legibles, soportes firmes, herramientas y repuestos críticos a bordo.',
+            'Sistema de gobierno adelante/atrás con respuesta inmediata y timón de emergencia.',
+            'Puerto de registro pintado en el espejo de popa en color contrastante.'
+          ]
+        },
+        7: {
+          num: 7,
+          zone: '7. Emergencia / Botiquín, Pirotecnia y Zafarrancho',
+          badge: '> 40 MN • Numerales C.4, C.5, D.1–D.4, H.2',
+          items: [
+            'EPIRB operativa y registrada + pistola de señales, 4 cohetes con paracaídas, 6 bengalas de mano rojas y 2 señales fumígenas flotantes.',
+            'Botiquín hermético naranja con insumos vigentes + 2 focos impermeables recargables + iluminación de emergencia independiente en alojamientos.',
+            'Aval Plan y Cuadro de Zafarrancho visible en pasajeros/cabotaje (> 12 m) y ejercicios periódicos de abandono.'
+          ]
+        }
+      }
+    };
+
+    // Datos Completos de Inspección por Autonomía (m3, m40, m40plus)
+    const AUTONOMY_CONFIG = {
+      m3: {
+        code: 'm3',
+        shortBadge: '≤ 3 MN',
+        title: 'Certificado de Navegabilidad • Autonomía Hasta 3 Millas Náuticas',
+        desc: 'Navegación costera local hasta 3 millas náuticas (Hoja de Información #1 MOPT). Verifica requisitos documentales, equipo de salvamento Tipo II+, luces, rotulación y normas de zafarrancho.',
+        inspectionHeading: 'Lista Técnica de Inspección — Autonomía Hasta 3 Millas Náuticas',
+        items: [
+          { id: 'm3-1', cat: 'Documentación', code: 'Numeral B.1–B.2', title: 'Documento de identidad vigente y Bitácora oficializada al día', detail: 'Presentar documento de identidad y cuaderno/bitácora de inspecciones debidamente oficializado y actualizado a bordo.' },
+          { id: 'm3-2', cat: 'Documentación', code: 'Numeral A.1–A.3', title: 'Permiso de construcción/modificación (si aplica), Ley 7600 y Cuadro de Zafarrancho (>12 m)', detail: 'Aportar permiso si hubo reconstrucción; cumplir Ley 7600 en transporte de pasajeros y portar Aval Plan y Cuadro de Zafarrancho en pasajeros/cabotaje > 12 m.' },
+          { id: 'm3-3', cat: 'Seguridad y Salvamento', code: 'Numeral C.1 / C.1.1', title: 'Chalecos salvavidas Tipo II o superior (rotulados, con silbato y cinta reflectiva)', detail: '1 chaleco adulto por cada pasajero y tripulante (no artesanal, etiqueta del fabricante). En pasajeros/cabotaje: 100% adultos + 5% adicional adultos + 10% capacidad total en niños.' },
+          { id: 'm3-4', cat: 'Seguridad y Salvamento', code: 'Numeral C.2', title: 'Aro salvavidas en base fija con línea flotante de 30 m', detail: 'Diámetro interno mínimo 30 cm, no casero, cintas reflectivas náuticas, guirnalda y rabiza flotante de 30 m, rotulado (1 aro cada 10 pasajeros en transporte).' },
+          { id: 'm3-5', cat: 'Seguridad y Salvamento', code: 'Numeral C.4–C.5', title: 'Botiquín hermético naranja rotulado y foco de hule impermeable', detail: 'Maletín naranja inyectado hermético con insumos/medicamentos vigentes y sellados + foco impermeable con baterías cargables rotulado.' },
+          { id: 'm3-6', cat: 'Seguridad y Salvamento', code: 'Numeral C.8 / C.18', title: 'Mínimo 2 remos o canaletes rotulados (e inflador/kit en neumáticas)', detail: 'Mínimo 2 remos rotulados con nombre, matrícula y bandera CR. En neumáticas o semirrígidas: inflador y kit de reparación de pinchazos.' },
+          { id: 'm3-7', cat: 'Seguridad y Salvamento', code: 'Numeral C.20', title: 'Señalización de puestos de reunión y demostración de seguridad al inicio del viaje', detail: 'Avisos visibles sobre conducta en emergencia y uso de chalecos; demostración obligatoria al inicio del viaje en embarcaciones de pasajeros y cabotaje.' },
+          { id: 'm3-8', cat: 'Navegación y Comunicaciones', code: 'Numeral C.6–C.7', title: 'Espejo de señales náutico y pitoreta fija o bocina de gas + silbato', detail: 'Espejo de señales en buen estado rotulado; pitoreta fija o bocina portátil de gas comprimido y silbato náutico.' },
+          { id: 'm3-9', cat: 'Navegación y Comunicaciones', code: 'Numeral C.16', title: 'Luces de navegación y reflector con acumulador eléctrico', detail: 'Luces de costado (verde estribor, roja babor), luz blanca de fondeo todo horizonte, luz de tope (eslora > 12 m), luz de alcance y reflector.' },
+          { id: 'm3-10', cat: 'Contraincendios', code: 'Numeral C.3', title: 'Extintor Tipo ABC (mínimo 2 kg) en base fija con carga vigente', detail: '1 extintor cada 15 m de eslora, manómetro en zona operativa, cilindro sin corrosión, etiqueta de empresa recargadora vigente y rotulado.' },
+          { id: 'm3-11', cat: 'Casco y Maquinaria', code: 'Numeral C.9–C.10', title: 'Sistema de fondeo/amarre (ancla, cadena 5x eslora) y bomba de achique', detail: 'Cadena mín. 5 veces eslora (mín. 6 m en esloras > 6 m; sin cadena opcional en < 6 m) y bomba de achique manual rotulada o automática.' },
+          { id: 'm3-12', cat: 'Casco y Maquinaria', code: 'Numeral C.11 / C.15 / C.17', title: 'Casco y toldilla rotulados (mín. 15 cm), asientos fijos y barandas', detail: 'Nombre, matrícula y bandera CR en amuras y toldilla; asientos fijos (ancho mín. 0,45 m, sep. 0,75 m), pasillos antideslizantes (0,50 m) y barandas (sep. horiz. máx. 0,10 m / vert. 1,00 m).' },
+          { id: 'm3-13', cat: 'Casco y Maquinaria', code: 'Numeral C.12–C.14', title: 'Depósitos de combustible fijos, placa legible de motor y batería aislada', detail: 'Combustible lejos de calor/electricidad; motor con placa legible (o factura + declaración jurada notarial); batería fija protegida del agua con bornes aislados.' }
+        ]
+      },
+      m40: {
+        code: 'm40',
+        shortBadge: '≤ 40 MN',
+        title: 'Certificado de Navegabilidad • Autonomía Hasta 40 Millas Náuticas',
+        desc: 'Navegación costera media hasta 40 millas náuticas (Hoja de Información #2 MOPT). Exige chalecos Tipo I (USCG/SOLAS), balsa salvavidas, pirotecnia, cartas náuticas físicas y marca cuadrada de 40 cm en pesca.',
+        inspectionHeading: 'Lista Técnica de Inspección — Autonomía Hasta 40 Millas Náuticas',
+        items: [
+          { id: 'm40-1', cat: 'Documentación', code: 'Categorías A y B', title: 'Identidad, Bitácora oficializada al día, Ley 7600 y Cuadro de Zafarrancho (>12 m)', detail: 'Bitácora oficializada al día a bordo, permiso de reconstrucción (si aplica), cumplimiento Ley 7600 y Aval Plan / Cuadro de Zafarrancho visible en pasajeros/cabotaje > 12 m.' },
+          { id: 'm40-2', cat: 'Documentación', code: 'Categoría F.1–F.4', title: 'Cartas náuticas físicas (21540, 21550, 21560), Reglamento de Abordajes, CIS y Tabla de Mareas', detail: 'Publicaciones rotuladas con nombre y matrícula. El uso de cartas electrónicas en GPS NO sustituye las cartas físicas 21540, 21550 y 21560.' },
+          { id: 'm40-3', cat: 'Seguridad y Salvamento', code: 'Numeral C.1', title: 'Chalecos salvavidas Tipo I o superior (homologación USCG o SOLAS)', detail: '100% de tripulación y pasajeros (en pasajeros/cabotaje: +5% adicional adultos Tipo I y +10% capacidad en niños Tipo I), rotulados, con silbato y cintas reflectivas.' },
+          { id: 'm40-4', cat: 'Seguridad y Salvamento', code: 'Numeral C.2 y C.6', title: '2 a 3 aros salvavidas (rabiza 30 m) y Balsa salvavidas con certificado vigente', detail: 'Aros en ambas barandas (1 cada 10 pasajeros en transporte); balsa autoinflable con certificado vigente o botes con remos (+ lancha con motor de recuperación en cabotaje).' },
+          { id: 'm40-5', cat: 'Seguridad y Salvamento', code: 'Numeral C.4–C.5 / D.1', title: 'Botiquín hermético naranja, 2 focos impermeables y equipo pirotécnico completo', detail: 'Pistola de señales, 4 cohetes con paracaídas, 6 bengalas de mano rojas y 2 señales fumígenas flotantes, más botiquín vigente y 2 focos recargables.' },
+          { id: 'm40-6', cat: 'Navegación y Comunicaciones', code: 'Categoría E', title: 'Compás magnético, GPS, tablilla de desvíos, reloj de bitácora, sonda y binoculares 7x50', detail: 'Instrumentos fijos en puente de mando, equipo de trazado, Diario de Navegación y juego de banderas CIS (mínimo B, C y Q).' },
+          { id: 'm40-7', cat: 'Navegación y Comunicaciones', code: 'Numerales D.2–D.3 / E.10–E.12', title: 'Radio VHF marina (DSC), reflector de radar, reflectores de señales y bocinas', detail: 'Radio VHF frecuencia marina (recomendado DSC), reflector de radar en cascos no metálicos, reflector rotacional, reflector portátil, espejo de señales y pitoreta/bocinas.' },
+          { id: 'm40-8', cat: 'Contraincendios', code: 'Numeral C.3 / G.18', title: 'Extintores Tipo ABC (mín. 2 kg), sistema automático en máquinas y detección de incendios', detail: '1 extintor ABC cada 15 m de eslora; sistema fijo o extintor ABC automático (> 79 °C) en sala de máquinas y sistema de detección/aviso de incendios.' },
+          { id: 'm40-9', cat: 'Casco y Maquinaria', code: 'Categoría G', title: 'Dique seco (cada 4 años), fondeo con molinete, 2 bombas achique + portátil y alarma de agua', detail: 'Revisión de obra viva cada 4 años; fondeo/amarre y cabo de remolque; 2 bombas de sentina + 1 portátil rotulada + alarma audiovisual de nivel de agua en puente.' },
+          { id: 'm40-10', cat: 'Casco y Maquinaria', code: 'Numerales G.7–G.21 / H', title: 'Motor con placa, escape aislado, sistema eléctrico/gas y espacios de alojamiento', detail: 'Escape forrado en toda su longitud, cilindros de gas en exterior con válvula rápida, circuitos rotulados en español y alojamientos termoacústicos (altura mín. 1,90 m).' },
+          { id: 'm40-11', cat: 'Casco y Maquinaria', code: 'Categoría I.1–I.4', title: 'Rotulación amuras/toldilla, puerto en espejo, cuadrado 40 cm (pesca) y luces de trabajo', detail: 'Cuadrado de 40 cm de lado en ambos costados para clase pesca; puerto de registro en espejo y luces verticales reglamentarias de pesca de arrastre y no arrastre.' }
+        ]
+      },
+      m40plus: {
+        code: 'm40plus',
+        shortBadge: '> 40 MN',
+        title: 'Certificado de Navegabilidad • Autonomía Más de 40 Millas Náuticas',
+        desc: 'Navegación de altura superior a 40 millas náuticas (Hoja de Información #3 MOPT). Incorpora EPIRB, Radio SSB, Radar, equipamiento interno completo de balsa, triángulo de 60 cm en pesca y tabla de fondeo por eslora.',
+        inspectionHeading: 'Lista Técnica de Inspección — Autonomía Más de 40 Millas Náuticas',
+        items: [
+          { id: 'm40p-1', cat: 'Documentación', code: 'Categorías A y B', title: 'Identidad, Bitácora oficializada al día, permiso de modificación y Zafarrancho (>12 m)', detail: 'Documentación vigente a bordo, cumplimiento de Ley 7600 en transporte y Aval Plan / Cuadro de Zafarrancho visible en pasajeros/cabotaje > 12 m.' },
+          { id: 'm40p-2', cat: 'Documentación', code: 'Categoría F.1–F.4', title: 'Cartas náuticas físicas (21540, 21550, 21560), Reglamento de Abordajes, CIS y Tabla de Mareas', detail: 'Todas rotuladas con nombre y matrícula. Los chips electrónicos en GPS NO sustituyen las cartas náuticas físicas exigidas.' },
+          { id: 'm40p-3', cat: 'Seguridad y Salvamento', code: 'Numeral C.1 y C.2', title: 'Chalecos salvavidas Tipo I (USCG/SOLAS) y 2 a 3 aros salvavidas con línea de 30 m', detail: 'Chalecos Tipo I homologados rotulados para el 100% de personas a bordo (+5% adultos y +10% niños en transporte); aros en ambas barandas con cintas reflectivas y guirnalda.' },
+          { id: 'm40p-4', cat: 'Seguridad y Salvamento', code: 'Numeral C.6', title: 'Balsa salvavidas autoinflable con certificado vigente y equipamiento interno completo', detail: 'Debe incluir guirnalda perimetral, achicador, bengalas de mano, señales fumígenas, foco con batería/bombillo de repuesto, espejo, silbato, botiquín, navaja y cabo flotante de remolque (+ lancha recuperación en cabotaje).' },
+          { id: 'm40p-5', cat: 'Seguridad y Salvamento', code: 'Numerales C.4–C.5 / D.1', title: 'Botiquín hermético naranja, 2 focos impermeables y pirotecnia de altura', detail: 'Pistola de señales, 4 cohetes con paracaídas, 6 bengalas de mano rojas y 2 señales fumígenas flotantes, botiquín sellado vigente y 2 focos recargables.' },
+          { id: 'm40p-6', cat: 'Navegación y Comunicaciones', code: 'Numeral D.4 / E.11–E.14', title: 'Radiobaliza EPIRB, Radio VHF (DSC), Radio SSB (banda lateral) y Radar marino', detail: 'Equipamiento obligatorio de largo alcance para localización satelital de emergencia (EPIRB), comunicaciones costeras/oceánicas (VHF + SSB) y detección por Radar.' },
+          { id: 'm40p-7', cat: 'Navegación y Comunicaciones', code: 'Categoría E (E.1–E.15)', title: 'Compás magnético, GPS, tablilla de desvíos, reloj de bitácora, sonda, reflector radar y binoculares 7x50', detail: 'Equipo completo de trazado, Diario de Navegación, banderas CIS (B, C, Q), reflector rotacional y reflector portátil con baterías.' },
+          { id: 'm40p-8', cat: 'Contraincendios', code: 'Numeral C.3 / G.18', title: 'Extintores Tipo ABC (mín. 2 kg), extinción automática en máquinas y detección de incendios', detail: '1 extintor ABC cada 15 m de eslora; sistema fijo o extintor ABC automático (> 79 °C) en sala de máquinas y sistema de detección/alarma de incendios.' },
+          { id: 'm40p-9', cat: 'Casco y Maquinaria', code: 'Numerales G.1–G.5', title: 'Dique seco cada 4 años, fondeo según Tabla por Eslora (L=3 a 24 m) y sistema de achique', detail: 'Ancla, cadena y estacha según tabla reglamentaria, molinete, cabo de remolque, 2 bombas de sentina + 1 portátil rotulada + alarma audiovisual de nivel de agua.' },
+          { id: 'm40p-10', cat: 'Casco y Maquinaria', code: 'Numerales G.6–G.21 / H', title: 'Tanques para >40 MN, escape aislado, planta eléctrica, gas exterior y alojamiento', detail: 'Autonomía de combustible verificada, escape forrado en toda su longitud, gas en exterior con cierre rápido, herramientas/repuestos y alojamiento termoacústico con luz de emergencia.' },
+          { id: 'm40p-11', cat: 'Casco y Maquinaria', code: 'Categoría I.1–I.4', title: 'Rotulación amuras/toldilla, puerto en espejo, triángulo de 60 cm (pesca) y luces', detail: 'En embarcaciones clase pesca (> 40 MN): triángulo de 60 cm de lado pintado en ambos costados en color contrastante, más luces verticales de operación.' }
+        ]
+      }
+    };
+
+    // Tabla de Fondeo y Amarre por Eslora para Más de 40 Millas (L = 3 m a L = 24 m)
+    const MOORING_TABLE_ROWS = [
+      { eslora: 'L = 3 m', ancla: '3,5 kg', cadenaDiam: '6 mm', cadenaLong: '15 m (5 × L)', caboDiam: '10 mm', caboLong: '30 m' },
+      { eslora: 'L = 5 m', ancla: '6,0 kg', cadenaDiam: '6 mm', cadenaLong: '25 m (5 × L)', caboDiam: '10 mm', caboLong: '40 m' },
+      { eslora: 'L = 7 m', ancla: '10,0 kg', cadenaDiam: '6 mm', cadenaLong: '35 m (5 × L)', caboDiam: '10 mm', caboLong: '50 m' },
+      { eslora: 'L = 9 m', ancla: '14,0 kg', cadenaDiam: '8 mm', cadenaLong: '45 m (5 × L)', caboDiam: '12 mm', caboLong: '60 m' },
+      { eslora: 'L = 12 m', ancla: '20,0 kg', cadenaDiam: '8 mm', cadenaLong: '60 m (5 × L)', caboDiam: '12 mm', caboLong: '75 m' },
+      { eslora: 'L = 15 m', ancla: '33,0 kg', cadenaDiam: '10 mm', cadenaLong: '75 m (5 × L)', caboDiam: '14 mm', caboLong: '90 m' },
+      { eslora: 'L = 18 m', ancla: '46,0 kg', cadenaDiam: '10 mm', cadenaLong: '90 m (5 × L)', caboDiam: '14 mm', caboLong: '105 m' },
+      { eslora: 'L = 21 m', ancla: '58,0 kg', cadenaDiam: '12 mm', cadenaLong: '105 m (5 × L)', caboDiam: '16 mm', caboLong: '120 m' },
+      { eslora: 'L = 24 m', ancla: '75,0 kg', cadenaDiam: '12 mm', cadenaLong: '120 m (5 × L)', caboDiam: '16 mm', caboLong: '135 m' }
+    ];
+
+    // Checklist Retiro 2026
+    const RETIRO_2026_LIST = [
+      { id: 'r26-1', title: 'Fotografía impresa a color de la embarcación rotulada', detail: 'Debe apreciarse claramente el nombre registral, número de matrícula y bandera de Costa Rica en amuras/toldilla.' },
+      { id: 'r26-2', title: 'Original y copia del Título de Propiedad o Certificación Literal', detail: 'Acredita la titularidad vigente ante el Registro Nacional.' },
+      { id: 'r26-3', title: 'Comprobante de pago del Canon (Ley N.° 8000)', detail: 'Pesca artesanal (< 10,67 m / 35 pies) exonerada conforme a normativa.' },
+      { id: 'r26-4', title: 'Pago de impuesto a la propiedad en Hacienda (si corresponde)', detail: 'Exigible en embarcaciones de recreo, pesca deportiva y motos acuáticas.' },
+      { id: 'r26-5', title: 'Cuaderno o Bitácora de Inspección oficializado', detail: 'Presentar libro actualizado para el asiento de vigencia.' },
+      { id: 'r26-6', title: 'Estar al día con la CCSS (Art. 74 Ley N.° 17)', detail: 'Verificación patronal o trabajador independiente al día.' },
+      { id: 'r26-7', title: 'Video corto general de la embarcación con luces de navegación encendidas', detail: 'Evidencia operativa de luces de costado, tope, alcance y fondeo.' }
+    ];
+
+    // Tabla Protocolo de Zarpes
+    const ZARPE_PROTOCOL_ROWS = [
+      { norm: 'Art. 1 • D.E. 28742-MOPT', obl: 'Obligatoriedad del Zarpe (> 3 MN)', app: 'Toda embarcación que navegue más allá de 3 millas náuticas o transporte pasajeros/carga debe tramitar zarpe previo ante Capitanía de Puerto.' },
+      { norm: 'Art. 3 • D.E. 28742-MOPT', obl: 'Declaración de Rol de Tripulación y Pasajeros', app: 'Consignar nombre completo, cédula/pasaporte de tripulantes y pasajeros, puerto de destino, ruta prevista y hora estimada de arribo.' },
+      { norm: 'Art. 6 • D.E. 28742-MOPT', obl: 'Verificación Pre-Zarpe de Seguridad', app: 'Capitanía puede inspeccionar chalecos, extintores, comunicaciones y luces; la falta de equipo anula el zarpe.' },
+      { norm: 'Art. 7 • D.E. 28742-MOPT', obl: 'Reporte de Salida y Arribo por Radio VHF', app: 'Comunicar salida y regreso a Capitanía de Puerto para activar protocolos SAR en caso de demora injustificada.' },
+      { norm: 'Art. 9 • D.E. 28742-MOPT', obl: 'Causales de Denegatoria de Zarpe', app: 'Certificado de Navegabilidad vencido, exceso de capacidad de pasajeros, mal tiempo declarado o falta de títulos de tripulación.' },
+      { norm: 'Art. 11 • D.E. 28742-MOPT', obl: 'Presentación de Bitácora y Cierre de Zarpe', app: 'Entregar o sellar cierre de zarpe al arribar a puerto de destino registrando novedades ocurridas en la travesía.' }
+    ];
+
+    // Documentos Oficiales para Vista Previa y Descarga
+    const OFFICIAL_DOCUMENTS = [
+      {
+        id: 'form-345-pc01-f05',
+        code: 'FORMULARIO 345-PC01-F05',
+        title: 'Solicitud de Certificado de Navegabilidad (MOPT • DNS)',
+        desc: 'Formato oficial para solicitar inspección inicial, renovación o certificado provisional ante la Dirección de Navegación y Seguridad o Capitanías de Puerto.',
+        preview: `MINISTERIO DE OBRAS PÚBLICAS Y TRANSPORTES (MOPT)
+DIRECCIÓN DE NAVEGACIÓN Y SEGURIDAD (DNS)
+FORMULARIO 345-PC01-F05 — SOLICITUD DE CERTIFICADO DE NAVEGABILIDAD
+
+1. DATOS DEL PROPIETARIO / ARMADOR:
+   - Nombre completo o Razón Social: ______________________________________
+   - Cédula Física / Jurídica: ____________________________________________
+   - Teléfono / Correo para notificaciones: ________________________________
+
+2. DATOS DE LA EMBARCACIÓN:
+   - Nombre Registral: ________________________  Matrícula: _______________
+   - Actividad (Pesca / Pasajeros / Cabotaje / Recreo): _____________________
+   - Eslora (m): _______  Manga (m): _______  Puntal (m): _______  TRB: _____
+   - Autonomía solicitada: [ ] Hasta 3 MN   [ ] Hasta 40 MN   [ ] Más de 40 MN
+
+3. DOCUMENTOS ADJUNTOS:
+   [ ] Documento de identidad vigente
+   [ ] Cuaderno / Bitácora oficializado al día
+   [ ] Personería jurídica o poder (< 3 meses)
+   [ ] Autenticación por abogado con timbre de ₵250 (si presenta tercero)
+
+Firma del Solicitante: ________________________  Fecha: ____/____/2026`
+      },
+      {
+        id: 'declaracion-jurada-motor',
+        code: 'DECLARACIÓN JURADA',
+        title: 'Modelo de Declaración Jurada Notarial de Motor (Sin Placa Visible)',
+        desc: 'Respaldo requerido en el numeral C.13 / G.10 cuando el motor propulsor carece de placa de identificación legible o fue reconstruido.',
+        preview: `MODELO REFERENCIAL — DECLARACIÓN JURADA EN ESCRITURA PÚBLICA
+(Para acreditación de motor propulsor sin placa legible ante MOPT - DNS)
+
+Ante mí, [Nombre del Notario Público], comparece [Nombre y calidades del propietario],
+propietario registral de la embarcación denominada [Nombre], matrícula [N.°], y bajo
+fe de juramento DECLARA:
+1. Que la citada embarcación utiliza como medio de propulsión un motor marca [_____],
+   modelo [_____], serie/bloque [_____], combustible [Gasolina / Diésel], potencia [___ kW/HP].
+2. Que dicho motor es de su legítima propiedad adquirida mediante [factura / compra],
+   y que por desgaste marino su placa metálica original no resulta legible.
+3. Que exime expresamente a la Dirección de Navegación y Seguridad del MOPT de toda
+   responsabilidad civil o administrativa derivada de la identificación del citado motor.`
+      },
+      {
+        id: 'guia-inspeccion-mopt',
+        code: 'GUÍA DE INSPECCIÓN MOPT',
+        title: 'Resumen Técnico Comparativo por Autonomía (3 MN / 40 MN / +40 MN)',
+        desc: 'Ficha consolidada con plazos (10 + 10 días hábiles), vigencia (1 año / 4 meses provisional), retiro (30 días hábiles) y equipamiento clave.',
+        preview: `RUMBOSEGUROCR • GUÍA TÉCNICA COMPARATIVA DE INSPECCIÓN (MOPT)
+
+• PLAZOS DE SOLICITUD:
+  - Revisión y análisis documental: 10 días hábiles.
+  - Subsanación / coordinación de inspección: 10 días hábiles (archivo si es incompleta o tardía).
+• VIGENCIA Y RETIRO:
+  - Vigencia ordinaria: 1 año máximo | Certificado provisional: máximo 4 meses (Art. 9 D.E. 19081-MOPT).
+  - Plazo de retiro: 30 días hábiles tras notificación favorable + CCSS al día + Entero Ley 8000 Art. 31.
+• EQUIPAMIENTO DIFERENCIAL:
+  - Hasta 3 MN: Chalecos Tipo II+, 1 aro (30 m), extintor ABC 2 kg, 2 remos, luces, Zafarrancho (>12 m).
+  - Hasta 40 MN: Chalecos Tipo I (USCG/SOLAS), balsa salvavidas, pirotecnia, cartas 21540/21550/21560, cuadrado 40 cm (pesca).
+  - Más de 40 MN: EPIRB, Radio SSB, Radar, balsa equipada, tabla de fondeo L=3 a 24 m, triángulo 60 cm (pesca).`
+      },
+      {
+        id: 'entero-guardacostas-gcr5',
+        code: 'ENTERO G.C.R. N.° 5',
+        title: 'Instructivo de Llenado de Entero (Ley N.° 8000, Art. 31)',
+        desc: 'Pasos para completar el formulario de depósito a favor del Servicio Nacional de Guardacostas en Tesorería Nacional / BCR.',
+        preview: `INSTRUCTIVO DE ENTERO — SERVICIO NACIONAL DE GUARDACOSTAS (LEY N.° 8000)
+
+1. Lugar y Fecha: Puerto de registro (ej. Limón / San José) y fecha del depósito.
+2. Depositante: Nombre completo y cédula de quien realiza el pago.
+3. Monto (Art. 31 Certificado de Navegabilidad):
+   - Menor a 10,67 m (35 pies): ₡ 23.110,00 (Pesca artesanal exonerada)
+   - De 10,67 m a 15,24 m (35 a 50 pies): ₡ 36.976,00
+   - Mayor a 15,24 m (50 pies): ₡ 46.220,00
+4. Detalle obligatorio: "Certificado de Navegabilidad Ley 8000 Art. 31, Embarcación [Nombre], Matrícula [N.°]".`
+      }
+    ];
+
+    // Estado de la aplicación
+    let currentMainSection = 'autonomias';
+    let currentAutonomy = 'm40';
+    let currentHotspot = 1;
+    let checkedState = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
+      } catch (e) {
+        // Ignorar en entornos sin almacenamiento persistente
+      }
+    }
+
+    function openToast(message) {
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-msg');
+      msg.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3400);
+    }
+
+    function toggleCheck(id) {
+      checkedState[id] = !checkedState[id];
+      saveState();
+      refreshAllUI();
+    }
+
+    function resetActiveAutonomyChecklist() {
+      const aut = AUTONOMY_CONFIG[currentAutonomy];
+      SOLICITUD_ITEMS.forEach(i => { checkedState[i.id] = false; });
+      aut.items.forEach(i => { checkedState[i.id] = false; });
+      RETIRO_AUTONOMY_ITEMS.forEach(i => { checkedState[i.id] = false; });
+      saveState();
+      refreshAllUI();
+      openToast('Casillas de la autonomía actual reiniciadas.');
+    }
+
+    function getAllGlobalIds() {
+      const ids = [];
+      SOLICITUD_ITEMS.forEach(i => ids.push(i.id));
+      RETIRO_AUTONOMY_ITEMS.forEach(i => ids.push(i.id));
+      Object.values(AUTONOMY_CONFIG).forEach(aut => {
+        aut.items.forEach(i => ids.push(i.id));
+      });
+      RETIRO_2026_LIST.forEach(i => ids.push(i.id));
+      return ids;
+    }
+
+    function updateProgressCounters() {
+      // Progreso global
+      const allIds = getAllGlobalIds();
+      const doneGlobal = allIds.filter(id => !!checkedState[id]).length;
+      const pctGlobal = allIds.length ? Math.round((doneGlobal / allIds.length) * 100) : 0;
+
+      document.getElementById('global-progress-text').textContent = `${pctGlobal}% (${doneGlobal}/${allIds.length})`;
+      document.getElementById('global-progress-bar').style.width = `${pctGlobal}%`;
+
+      // Progreso de la autonomía activa (Solicitud + Inspección + Retiro)
+      const aut = AUTONOMY_CONFIG[currentAutonomy];
+      const autIds = [
+        ...SOLICITUD_ITEMS.map(i => i.id),
+        ...aut.items.map(i => i.id),
+        ...RETIRO_AUTONOMY_ITEMS.map(i => i.id)
+      ];
+      const doneAut = autIds.filter(id => !!checkedState[id]).length;
+      const pctAut = autIds.length ? Math.round((doneAut / autIds.length) * 100) : 0;
+
+      document.getElementById('aut-progress-pct').textContent = `${pctAut}%`;
+      document.getElementById('aut-progress-count').textContent = `${doneAut} / ${autIds.length} ítems`;
+      document.getElementById('aut-progress-bar').style.width = `${pctAut}%`;
+
+      // Contadores individuales por sub-etapa
+      const solDone = SOLICITUD_ITEMS.filter(i => !!checkedState[i.id]).length;
+      document.getElementById('sol-counter-pill').textContent = `${solDone} / ${SOLICITUD_ITEMS.length} documentos listos`;
+
+      const inspDone = aut.items.filter(i => !!checkedState[i.id]).length;
+      document.getElementById('insp-counter-pill').textContent = `${inspDone} / ${aut.items.length} verificados`;
+
+      const retDone = RETIRO_AUTONOMY_ITEMS.filter(i => !!checkedState[i.id]).length;
+      document.getElementById('retiro-aut-counter-pill').textContent = `${retDone} / ${RETIRO_AUTONOMY_ITEMS.length} requisitos listos`;
+    }
+
+    function switchMainSection(sec) {
+      currentMainSection = sec;
+
+      // Actualizar botones de navegación superior
+      document.querySelectorAll('.main-nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-main') === sec;
+        btn.className = active
+          ? 'main-nav-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition bg-[#0284c7] text-white shadow border border-sky-400'
+          : 'main-nav-btn px-3.5 py-2 rounded-xl whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800';
+      });
+
+      const sections = ['autonomias', 'canon', 'inscripcion', 'retiro', 'zarpes', 'emergencias', 'tfg', 'descargas'];
+      sections.forEach(s => {
+        const el = document.getElementById(`section-${s}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const activeEl = document.getElementById(`section-${sec}`);
+      if (activeEl) activeEl.classList.remove('hidden');
+
+      const titles = {
+        autonomias: AUTONOMY_CONFIG[currentAutonomy].title,
+        canon: 'Calculadora y Tabla de Tarifas del Canon (Ley N.° 8000)',
+        inscripcion: 'Inscripción de Embarcaciones y Boleta Técnica (MOPT / Registro Nacional)',
+        retiro: 'Retiro 2026 • Desinscripción y Verificación en Ventanilla',
+        zarpes: 'COLREG 1972 y Reglamento de Zarpes (D.E. N.° 28742-MOPT)',
+        emergencias: 'Emergencias Marítimas • Canal 16 VHF y Zafarrancho',
+        tfg: 'Respaldo TFG • Marco Jurídico y Metodológico (UCR Sede Caribe)',
+        descargas: 'Documentos Oficiales, Formularios y Descargas'
+      };
+      document.getElementById('header-dynamic-title').textContent = titles[sec] || titles.autonomias;
+
+      if (sec === 'retiro') renderRetiro2026Checklist();
+      if (sec === 'zarpes') renderZarpeTable();
+      if (sec === 'descargas') renderDocumentsGrid();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchAutonomyTab(autKey) {
+      currentAutonomy = autKey;
+      const aut = AUTONOMY_CONFIG[autKey];
+
+      document.querySelectorAll('.aut-tab-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-aut') === autKey;
+        btn.className = isSelected
+          ? 'aut-tab-btn p-3.5 rounded-2xl border text-left transition flex items-center justify-between bg-[#0284c7] border-sky-300 shadow-lg'
+          : 'aut-tab-btn p-3.5 rounded-2xl border text-left transition flex items-center justify-between bg-white/5 border-white/15 hover:bg-white/10';
+      });
+
+      document.getElementById('aut-main-title').textContent = aut.title;
+      document.getElementById('aut-main-desc').textContent = aut.desc;
+      document.getElementById('header-dynamic-title').textContent = aut.title;
+      document.getElementById('esquema-autonomy-badge').textContent = `Autonomía: ${aut.shortBadge}`;
+      document.getElementById('insp-section-heading').textContent = aut.inspectionHeading;
+
+      // Resetear filtros de búsqueda en inspección al cambiar pestaña
+      document.getElementById('insp-search-input').value = '';
+      document.getElementById('insp-category-select').value = 'ALL';
+      document.getElementById('insp-status-select').value = 'ALL';
+
+      refreshAllUI();
+    }
+
+    function renderSolicitudChecklist() {
+      const container = document.getElementById('solicitud-checklist');
+      container.innerHTML = SOLICITUD_ITEMS.map(item => {
+        const checked = !!checkedState[item.id];
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${
+            checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:border-[#0284c7]'
+          }">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+            <div class="space-y-0.5">
+              <p class="text-xs sm:text-sm font-extrabold ${checked ? 'line-through text-emerald-900/75' : 'text-[#0f172a]'}">${item.title}</p>
+              <p class="text-xs text-slate-600 leading-relaxed">${item.detail}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function renderHotspotControlsAndDetail() {
+      const zoneMap = HOTSPOTS_DATA[currentAutonomy];
+      const quickContainer = document.getElementById('hotspot-quick-buttons');
+
+      // Botones rápidos 1 al 7
+      quickContainer.innerHTML = Object.values(zoneMap).map(h => {
+        const active = h.num === currentHotspot;
+        return `
+          <button onclick="selectVesselHotspot(${h.num})" class="px-2.5 py-2 rounded-xl border text-left transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-[#0f172a] text-amber-300 border-amber-400 shadow'
+              : 'bg-slate-100 text-[#0f172a] border-slate-200 hover:bg-sky-50'
+          }">
+            <span class="w-5 h-5 rounded-full ${active ? 'bg-amber-400 text-[#0f172a]' : 'bg-[#0284c7] text-white'} font-black text-[11px] flex items-center justify-center shrink-0">${h.num}</span>
+            <span class="truncate">${h.zone.replace(/^\d+\.\s*/, '').split('/')[0].trim()}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Resaltar pin activo en el SVG
+      for (let i = 1; i <= 7; i++) {
+        const circle = document.getElementById(`hs-circle-${i}`);
+        if (circle) {
+          circle.setAttribute('fill', i === currentHotspot ? '#0284c7' : '#f59e0b');
+          circle.setAttribute('stroke', i === currentHotspot ? '#ffffff' : '#0f172a');
+        }
+      }
+
+      // Panel lateral dinámico
+      const activeHs = zoneMap[currentHotspot] || zoneMap[1];
+      const detailPanel = document.getElementById('hotspot-detail-panel');
+      detailPanel.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="w-9 h-9 rounded-full bg-amber-500 text-[#0f172a] font-black text-base flex items-center justify-center shrink-0 shadow">${activeHs.num}</span>
+          <span class="text-[11px] font-extrabold bg-sky-100 text-[#0284c7] px-3 py-1 rounded-full">${activeHs.badge}</span>
+        </div>
+        <div>
+          <h4 class="text-base sm:text-lg font-black text-[#0f172a]">${activeHs.zone}</h4>
+          <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Requisitos técnicos exigibles en esta zona para autonomía ${AUTONOMY_CONFIG[currentAutonomy].shortBadge}:</p>
+        </div>
+        <ul class="space-y-2.5 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+          ${activeHs.items.map(pt => `<li>${pt}</li>`).join('')}
+        </ul>
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold">
+          <button onclick="selectVesselHotspot(${currentHotspot > 1 ? currentHotspot - 1 : 7})" class="text-slate-600 hover:text-[#0f172a]">← Zona anterior</button>
+          <button onclick="selectVesselHotspot(${currentHotspot < 7 ? currentHotspot + 1 : 1})" class="text-[#0284c7] hover:underline">Siguiente zona →</button>
+        </div>
+      `;
+    }
+
+    function selectVesselHotspot(num) {
+      currentHotspot = num;
+      renderHotspotControlsAndDetail();
+    }
+
+    function renderInspectionChecklist() {
+      const aut = AUTONOMY_CONFIG[currentAutonomy];
+      const query = (document.getElementById('insp-search-input').value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('insp-category-select').value;
+      const statusFilter = document.getElementById('insp-status-select').value;
+      const container = document.getElementById('inspection-items-container');
+
+      const filtered = aut.items.filter(item => {
+        const isVerified = !!checkedState[item.id];
+        if (catFilter !== 'ALL' && item.cat !== catFilter) return false;
+        if (statusFilter === 'VERIFIED' && !isVerified) return false;
+        if (statusFilter === 'PENDING' && isVerified) return false;
+        if (!query) return true;
+        return (
+          item.title.toLowerCase().includes(query) ||
+          item.detail.toLowerCase().includes(query) ||
+          item.cat.toLowerCase().includes(query) ||
+          item.code.toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-1.5">
+            <p class="text-sm font-extrabold text-[#0f172a]">No hay ítems que coincidan con los filtros seleccionados</p>
+            <p class="text-xs text-slate-500">Limpia el buscador o selecciona "Todas las categorías" / "Estado: Todos".</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = filtered.map(item => {
+          const checked = !!checkedState[item.id];
+          return `
+            <label class="bg-white rounded-2xl p-4 sm:p-5 border transition flex items-start gap-3.5 cursor-pointer shadow-sm ${
+              checked ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 hover:border-[#0284c7]'
+            }">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+              <div class="space-y-1 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0284c7] border border-sky-200">${item.cat}</span>
+                  <span class="text-[11px] font-bold text-slate-500">${item.code}</span>
+                </div>
+                <p class="text-xs sm:text-sm font-extrabold ${checked ? 'line-through text-emerald-900/75' : 'text-[#0f172a]'}">${item.title}</p>
+                <p class="text-xs text-slate-600 leading-relaxed">${item.detail}</p>
+              </div>
+            </label>
+          `;
+        }).join('');
+      }
+
+      // Renderizar bloque especial según autonomía activa
+      const specialBox = document.getElementById('autonomy-special-block');
+      if (currentAutonomy === 'm3') {
+        specialBox.innerHTML = `
+          <div class="bg-amber-50 border border-amber-300 rounded-3xl p-5 sm:p-6 space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-amber-950 font-black">
+              <span>⚓ Nota Normativa • Fondeo y Cuadro de Zafarrancho (D.E. N.° 29135-MOPT) — Hasta 3 MN</span>
+            </div>
+            <p class="text-amber-950/90 leading-relaxed">
+              <strong>Sistema de Fondeo:</strong> La longitud de cadena reglamentaria será mínimo cinco (5) veces la eslora de la embarcación; para esloras mayores a 6 metros se exige una longitud mínima de cadena de 6 metros (en esloras menores a 6 metros puede utilizarse cabo sin cadena).
+            </p>
+            <p class="text-amber-950/90 leading-relaxed">
+              <strong>Cuadro de Zafarrancho (D.E. N.° 29135-MOPT):</strong> En embarcaciones de clase pasajeros y cabotaje con eslora mayor a 12 metros es obligatorio portar en lugar visible el <em>Aval Plan y Cuadro de Zafarrancho</em> aprobado por la Dirección de Navegación y Seguridad, además de realizar la demostración práctica de colocación de chalecos y salidas de emergencia al inicio de cada viaje.
+            </p>
+          </div>
+        `;
+      } else if (currentAutonomy === 'm40plus') {
+        specialBox.innerHTML = `
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase text-[#0284c7] bg-sky-50 px-2.5 py-0.5 rounded-full">Requisito Técnico • Más de 40 MN</span>
+                <h4 class="text-base sm:text-lg font-black text-[#0f172a] mt-1">Tabla de Fondeo y Amarre por Eslora (L = 3 m hasta L = 24 m)</h4>
+              </div>
+              <span class="text-xs font-bold text-slate-500">Hoja de Información #3 • MOPT</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-[#0f172a] text-white">
+                    <th class="p-3 rounded-tl-xl">Eslora (L)</th>
+                    <th class="p-3">Peso del Ancla</th>
+                    <th class="p-3">Diámetro Cadena</th>
+                    <th class="p-3">Longitud Cadena Mín.</th>
+                    <th class="p-3">Diámetro Cabo (Estacha)</th>
+                    <th class="p-3 rounded-tr-xl">Longitud Cabo Ref.</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${MOORING_TABLE_ROWS.map((r, idx) => `
+                    <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+                      <td class="p-2.5 font-extrabold text-[#0f172a]">${r.eslora}</td>
+                      <td class="p-2.5 font-bold text-[#0284c7]">${r.ancla}</td>
+                      <td class="p-2.5 font-semibold text-slate-700">${r.cadenaDiam}</td>
+                      <td class="p-2.5 font-semibold text-slate-700">${r.cadenaLong}</td>
+                      <td class="p-2.5 font-semibold text-slate-700">${r.caboDiam}</td>
+                      <td class="p-2.5 font-semibold text-slate-700">${r.caboLong}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        specialBox.innerHTML = '';
+      }
+    }
+
+    function renderRetiroAutonomyChecklist() {
+      const container = document.getElementById('retiro-autonomy-checklist');
+      container.innerHTML = RETIRO_AUTONOMY_ITEMS.map(item => {
+        const checked = !!checkedState[item.id];
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${
+            checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:border-emerald-400'
+          }">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+            <div class="space-y-0.5">
+              <p class="text-xs sm:text-sm font-extrabold ${checked ? 'line-through text-emerald-900/75' : 'text-[#0f172a]'}">${item.title}</p>
+              <p class="text-xs text-slate-600 leading-relaxed">${item.detail}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function renderRetiro2026Checklist() {
+      const container = document.getElementById('retiro2026-checklist');
+      container.innerHTML = RETIRO_2026_LIST.map(item => {
+        const checked = !!checkedState[item.id];
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${
+            checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:border-[#0284c7]'
+          }">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')" class="mt-1 w-4 h-4 accent-emerald-600 rounded shrink-0" />
+            <div class="space-y-0.5">
+              <p class="text-xs sm:text-sm font-extrabold ${checked ? 'line-through text-emerald-900/75' : 'text-[#0f172a]'}">${item.title}</p>
+              <p class="text-xs text-slate-600">${item.detail}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function updateCanonCalculator() {
+      const concept = document.getElementById('canon-concept-select').value;
+      const eslora = parseFloat(document.getElementById('canon-eslora-input').value) || 0;
+      const trb = parseFloat(document.getElementById('canon-trb-input').value) || 0;
+      const isArtisanal = document.getElementById('canon-artisanal-check').checked;
+
+      let amountStr = '₡ 23 110';
+      let tierStr = '';
+      let conceptDesc = '';
+
+      if (concept === 'art31') {
+        conceptDesc = 'Concepto: Certificado de Navegabilidad Anual según Ley N.° 8000, artículo 31.';
+        if (isArtisanal && eslora < 10.67) {
+          amountStr = '₡ 0 (EXONERADO)';
+          tierStr = `Tramo: Pesca Artesanal < 10,67 m (${eslora.toFixed(1)} m / ${trb.toFixed(1)} TRB)`;
+        } else if (eslora < 10.67) {
+          amountStr = '₡ 23 110';
+          tierStr = `Tramo 1: Eslora menor a 10,67 m (${eslora.toFixed(1)} m / ${trb.toFixed(1)} TRB)`;
+        } else if (eslora <= 15.24) {
+          amountStr = '₡ 36 976';
+          tierStr = `Tramo 2: Eslora entre 10,67 m y 15,24 m (${eslora.toFixed(1)} m / ${trb.toFixed(1)} TRB)`;
+        } else {
+          amountStr = '₡ 46 220';
+          tierStr = `Tramo 3: Eslora mayor a 15,24 m (${eslora.toFixed(1)} m / ${trb.toFixed(1)} TRB)`;
+        }
+      } else if (concept === 'art33') {
+        conceptDesc = 'Concepto: Derechos de Inscripción en Registro Naval según Ley N.° 8000, artículo 33.';
+        if (eslora < 10.67) {
+          amountStr = '₡ 23 110';
+          tierStr = `Tramo 1: Eslora menor a 10,67 m (${eslora.toFixed(1)} m)`;
+        } else if (eslora <= 15.24) {
+          amountStr = '₡ 46 220';
+          tierStr = `Tramo 2: Eslora entre 10,67 m y 15,24 m (${eslora.toFixed(1)} m)`;
+        } else {
+          amountStr = '₡ 69 330';
+          tierStr = `Tramo 3: Eslora mayor a 15,24 m (${eslora.toFixed(1)} m)`;
+        }
+      } else {
+        conceptDesc = 'Concepto: Derecho de Zarpe para Embarcaciones Extranjeras según Ley N.° 8000, artículo 32.';
+        if (eslora <= 15.24) {
+          amountStr = '$ 20 USD';
+          tierStr = `Tramo: Eslora hasta 15,24 m / 50 pies (${eslora.toFixed(1)} m)`;
+        } else {
+          amountStr = '$ 50 USD';
+          tierStr = `Tramo: Eslora superior a 15,24 m / 50 pies (${eslora.toFixed(1)} m)`;
+        }
+      }
+
+      document.getElementById('canon-result-amount').textContent = amountStr;
+      document.getElementById('canon-result-tier').textContent = tierStr;
+      document.getElementById('canon-result-concept').textContent = conceptDesc;
+    }
+
+    function copyCanonText() {
+      const name = document.getElementById('canon-boat-name').value || '[Nombre de Embarcación]';
+      const reg = document.getElementById('canon-boat-reg').value || '[Matrícula]';
+      const eslora = document.getElementById('canon-eslora-input').value || '0';
+      const amount = document.getElementById('canon-result-amount').textContent;
+      const concept = document.getElementById('canon-result-concept').textContent;
+
+      const text = `ENTERO LEY N.° 8000 — SERVICIO NACIONAL DE GUARDACOSTAS\nMonto: ${amount}\n${concept}\nEmbarcación: ${name} | Matrícula: ${reg} | Eslora: ${eslora} m`;
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        openToast('Resumen del entero copiado al portapapeles.');
+      } catch (e) {
+        openToast('No se pudo copiar automáticamente; selecciona el texto manualmente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderZarpeTable() {
+      const q = (document.getElementById('zarpe-filter-input').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('zarpe-protocol-tbody');
+      const rows = ZARPE_PROTOCOL_ROWS.filter(r =>
+        !q || r.norm.toLowerCase().includes(q) || r.obl.toLowerCase().includes(q) || r.app.toLowerCase().includes(q)
+      );
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+          <td class="p-3 font-extrabold text-[#0f172a] whitespace-nowrap">${r.norm}</td>
+          <td class="p-3 font-bold text-[#0284c7]">${r.obl}</td>
+          <td class="p-3 text-slate-600">${r.app}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDocumentsGrid() {
+      const grid = document.getElementById('documents-list-grid');
+      grid.innerHTML = OFFICIAL_DOCUMENTS.map(doc => `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="text-[10px] font-extrabold uppercase bg-sky-50 text-[#0284c7] border border-sky-200 px-2.5 py-0.5 rounded-full inline-block">${doc.code}</span>
+            <h3 class="text-base font-extrabold text-[#0f172a]">${doc.title}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">${doc.desc}</p>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-100 text-xs font-bold">
+            <button onclick="openDocModal('${doc.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0f172a] transition">
+              Vista Previa
+            </button>
+            <button onclick="downloadDocFile('${doc.id}')" class="px-3.5 py-2 rounded-xl bg-[#0284c7] hover:bg-sky-700 text-white transition">
+              Descargar (.TXT)
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openDocModal(docId) {
+      const doc = OFFICIAL_DOCUMENTS.find(d => d.id === docId);
+      if (!doc) return;
+      document.getElementById('modal-doc-code').textContent = doc.code;
+      document.getElementById('modal-doc-title').textContent = doc.title;
+      document.getElementById('modal-doc-content').textContent = doc.preview;
+      document.getElementById('modal-doc-download-btn').onclick = () => downloadDocFile(doc.id);
+      document.getElementById('doc-preview-modal').classList.remove('hidden');
+    }
+
+    function closeDocModal() {
+      document.getElementById('doc-preview-modal').classList.add('hidden');
+    }
+
+    function downloadDocFile(docId) {
+      const doc = OFFICIAL_DOCUMENTS.find(d => d.id === docId);
+      if (!doc) return;
+      const blob = new Blob([doc.preview], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${doc.id}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      openToast(`Descargando ${doc.id}.txt`);
+    }
+
+    function refreshAllUI() {
+      renderSolicitudChecklist();
+      renderHotspotControlsAndDetail();
+      renderInspectionChecklist();
+      renderRetiroAutonomyChecklist();
+      updateProgressCounters();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCanonCalculator();
+      switchAutonomyTab('m40');
+      switchMainSection('autonomias');
+    });
+  </script>
+</body>
+</html>
